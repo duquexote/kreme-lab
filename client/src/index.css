@@ -1,0 +1,106 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 0 0% 100%;
+  --foreground: 20 14.3% 4.1%;
+  --muted: 60 4.8% 95.9%;
+  --muted-foreground: 25 5.3% 44.7%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 20 14.3% 4.1%;
+  --card: 0 0% 100%;
+  --card-foreground: 20 14.3% 4.1%;
+  --border: 20 5.9% 90%;
+  --input: 20 5.9% 90%;
+  
+  /* Primary color - Green for Kreme branding */
+  --primary: 142 76% 36%;
+  --primary-foreground: 355 100% 100%;
+  
+  --secondary: 60 4.8% 95.9%;
+  --secondary-foreground: 24 9.8% 10%;
+  --accent: 142 76% 94%;
+  --accent-foreground: 142 70% 10%;
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 60 9.1% 97.8%;
+  --ring: 142 76% 36%;
+  --radius: 0.5rem;
+  
+  /* Chart colors */
+  --chart-1: 142 76% 36%;
+  --chart-2: 40 96% 60%;
+  --chart-3: 209 100% 60%;
+  --chart-4: 330 81% 60%;
+  --chart-5: 262 83% 58%;
+  
+  /* Sidebar specific colors */
+  --sidebar-background: 142 76% 36%;
+  --sidebar-foreground: 0 0% 100%;
+  --sidebar-primary: 0 0% 100%;
+  --sidebar-primary-foreground: 142 76% 36%;
+  --sidebar-accent: 142 100% 25%;
+  --sidebar-accent-foreground: 0 0% 100%;
+  --sidebar-border: 142 100% 25%;
+  --sidebar-ring: 142 100% 25%;
+}
+
+.dark {
+  --background: 240 10% 3.9%;
+  --foreground: 0 0% 98%;
+  --muted: 240 3.7% 15.9%;
+  --muted-foreground: 240 5% 64.9%;
+  --popover: 240 10% 3.9%;
+  --popover-foreground: 0 0% 98%;
+  --card: 240 10% 3.9%;
+  --card-foreground: 0 0% 98%;
+  --border: 240 3.7% 15.9%;
+  --input: 240 3.7% 15.9%;
+  
+  /* Primary color - Green for Kreme branding in dark mode */
+  --primary: 142 70% 36%;
+  --primary-foreground: 0 0% 100%;
+  
+  --secondary: 240 3.7% 15.9%;
+  --secondary-foreground: 0 0% 98%;
+  --accent: 142 30% 15%;
+  --accent-foreground: 0 0% 98%;
+  --destructive: 0 62.8% 30.6%;
+  --destructive-foreground: 0 0% 98%;
+  --ring: 142 70% 36%;
+  
+  /* Sidebar specific colors in dark mode */
+  --sidebar-background: 142 50% 20%;
+  --sidebar-foreground: 0 0% 98%;
+  --sidebar-primary: 0 0% 98%;
+  --sidebar-primary-foreground: 142 50% 20%;
+  --sidebar-accent: 142 75% 15%;
+  --sidebar-accent-foreground: 0 0% 98%;
+  --sidebar-border: 142 70% 15%;
+  --sidebar-ring: 0 0% 80%;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+  }
+}
+
+@layer components {
+  .sidebar-link {
+    @apply flex items-center px-4 py-3 text-base font-medium rounded-md 
+    transition-colors duration-200 text-sidebar-foreground hover:bg-sidebar-accent;
+  }
+  
+  .sidebar-link.active {
+    @apply bg-sidebar-accent;
+  }
+  
+  .sidebar-icon {
+    @apply mr-3 text-xl;
+  }
+}
