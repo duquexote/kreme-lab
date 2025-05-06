@@ -38,7 +38,7 @@ const projectSchema = z.object({
     required_error: "Selecione uma prioridade",
   }),
   managerId: z.string().uuid("Selecione um gerente").optional(),
-  expectedEndDate: z.string().optional(),
+  expectedEndDate: z.string().optional().nullable(),
 });
 
 export type ProjectFormValues = z.infer<typeof projectSchema>;
@@ -144,13 +144,13 @@ export function ProjectForm({
   
   // Form submission handler
   const onSubmit = (data: ProjectFormValues) => {
-    // Format the date to ISO string if it exists
+    // Format the date to ISO string if it exists and is not empty
     const formattedData = {
       ...data,
-      // If expectedEndDate exists, convert it to a proper format
-      expectedEndDate: data.expectedEndDate 
-        ? new Date(data.expectedEndDate).toISOString().split('T')[0]
-        : undefined,
+      // Handle expectedEndDate properly - can be null, undefined, or a valid date string
+      expectedEndDate: data.expectedEndDate && data.expectedEndDate.trim() !== "" 
+        ? data.expectedEndDate // Let the server handle the date format
+        : null,
       // If user is a seller and not editing, add sellerId
       sellerId: user?.id,
     };

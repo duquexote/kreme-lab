@@ -12,6 +12,7 @@ import {
   Truck,
   BarChart3,
   LogOut,
+  Package,
   Settings,
   HelpCircle,
 } from "lucide-react";
@@ -88,6 +89,12 @@ export function Sidebar({ className, isMobile = false, closeMobileMenu }: Sideba
       label: "Clientes", 
       icon: <Users className="sidebar-icon" />,
       roles: ["ADMIN", "PROJECT_MANAGER", "SELLER"]
+    },
+    { 
+      path: "/packagings", 
+      label: "Embalagens", 
+      icon: <Package className="sidebar-icon" />,
+      roles: ["ADMIN", "PROJECT_MANAGER", "SELLER", "LAB_TECHNICIAN", "DESIGNER"]
     },
     { 
       path: "/formulas", 
