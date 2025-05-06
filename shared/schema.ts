@@ -139,6 +139,7 @@ export const notificationTypeEnum = pgEnum('notification_type', [
 // Users table
 export const users = pgTable('users', {
   id: uuid('id').defaultRandom().primaryKey(),
+  username: text('username').notNull().unique(),
   email: text('email').notNull().unique(),
   name: text('name').notNull(),
   password: text('password').notNull(),
