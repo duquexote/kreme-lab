@@ -48,7 +48,7 @@ export default function AuthPage() {
       email: "",
       password: "",
       confirmPassword: "",
-      role: "USER",
+      role: "SELLER",
     },
   });
 
@@ -202,7 +202,7 @@ export default function AuthPage() {
                       )}
                     </div>
                     {/* Campo oculto para role */}
-                    <input type="hidden" {...registerForm.register("role")} value="USER" />
+                    <input type="hidden" {...registerForm.register("role")} value="SELLER" />
                   </CardContent>
                   <CardFooter>
                     <Button type="submit" className="w-full" disabled={registerMutation.isPending}>

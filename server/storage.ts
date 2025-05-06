@@ -88,6 +88,7 @@ export interface IStorage {
   createPackaging(packaging: InsertPackaging): Promise<Packaging>;
   getPackaging(id: string): Promise<Packaging | undefined>;
   updatePackaging(id: string, data: Partial<InsertPackaging>): Promise<Packaging>;
+  deletePackaging(id: string): Promise<void>;
   listPackagings(): Promise<Packaging[]>;
   
   // Ingredient operations
@@ -322,6 +323,17 @@ export class DatabaseStorage implements IStorage {
 
   async listPackagings(): Promise<Packaging[]> {
     return await db.select().from(packagings).where(eq(packagings.active, true));
+  }
+  
+  async deletePackaging(id: string): Promise<void> {
+    // Opção 1: Exclusão física (remove o registro do banco de dados)
+    // await db.delete(packagings).where(eq(packagings.id, id));
+    
+    // Opção 2: Exclusão lógica (marca como inativo)
+    await db
+      .update(packagings)
+      .set({ active: false, updatedAt: new Date() })
+      .where(eq(packagings.id, id));
   }
 
   // Ingredient operations

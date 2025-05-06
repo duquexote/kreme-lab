@@ -485,6 +485,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
     }
   );
+  
+  app.delete(
+    "/api/packagings/:id",
+    isAuthenticated,
+    hasRole(["ADMIN", "PROJECT_MANAGER"]),
+    async (req, res) => {
+      try {
+        const packagingId = req.params.id;
+        const existingPackaging = await storage.getPackaging(packagingId);
+        
+        if (!existingPackaging) {
+          return res.status(404).json({ message: "Embalagem não encontrada" });
+        }
+        
+        // Verificar se a embalagem está sendo usada em algum produto
+        // Essa verificação depende da modelagem de dados, mas poderia ser implementada assim:
+        // const productsUsingPackaging = await storage.listProductsByPackaging(packagingId);
+        // if (productsUsingPackaging.length > 0) {
+        //   return res.status(400).json({ message: "Não é possível excluir uma embalagem que está sendo usada em produtos" });
+        // }
+        
+        await storage.deletePackaging(packagingId);
+        
+        res.status(204).send();
+      } catch (error) {
+        res.status(500).json({ message: "Erro ao excluir embalagem" });
+      }
+    }
+  );
 
   // Ingredients
   app.get(
