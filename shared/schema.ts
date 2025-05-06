@@ -342,7 +342,6 @@ export const formulasRelations = relations(formulas, ({ one, many }) => ({
 
 // Formula-Ingredient relation table
 export const formulaIngredients = pgTable('formula_ingredients', {
-  id: uuid('id').defaultRandom().primaryKey(),
   formulaId: uuid('formula_id').notNull().references(() => formulas.id, { onDelete: 'cascade' }),
   ingredientId: uuid('ingredient_id').notNull().references(() => ingredients.id),
   percentage: doublePrecision('percentage').notNull(),
@@ -352,7 +351,7 @@ export const formulaIngredients = pgTable('formula_ingredients', {
   updatedAt: timestamp('updated_at').defaultNow().notNull()
 }, (table) => {
   return {
-    unq: primaryKey({ columns: [table.formulaId, table.ingredientId] })
+    pk: primaryKey({ columns: [table.formulaId, table.ingredientId] })
   };
 });
 
@@ -613,7 +612,7 @@ export const insertProductSchema = createInsertSchema(products).omit({ id: true,
 export const insertPackagingSchema = createInsertSchema(packagings).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertIngredientSchema = createInsertSchema(ingredients).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertFormulaSchema = createInsertSchema(formulas).omit({ id: true, createdAt: true, updatedAt: true });
-export const insertFormulaIngredientSchema = createInsertSchema(formulaIngredients).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertFormulaIngredientSchema = createInsertSchema(formulaIngredients).omit({ createdAt: true, updatedAt: true });
 export const insertDesignSchema = createInsertSchema(designs).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertAnvisaNotificationSchema = createInsertSchema(anvisaNotifications).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertProductionRecordSchema = createInsertSchema(productionRecords).omit({ id: true, createdAt: true, updatedAt: true });
