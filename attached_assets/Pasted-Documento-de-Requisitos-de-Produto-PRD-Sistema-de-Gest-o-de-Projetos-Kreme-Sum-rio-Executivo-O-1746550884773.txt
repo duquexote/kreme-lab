@@ -1,0 +1,289 @@
+Documento de Requisitos de Produto (PRD) - Sistema de Gestão de Projetos Kreme
+Sumário Executivo
+O presente documento detalha os requisitos para o desenvolvimento de um sistema web responsivo para a Kreme, empresa especializada na terceirização de cosméticos. O sistema visa automatizar e otimizar o fluxo completo de projetos, desde a negociação comercial até a expedição final, proporcionando controle, visibilidade e rastreabilidade em todas as etapas do processo produtivo.
+
+Visão do Produto
+Sobre a Kreme
+A Kreme é uma empresa especializada na terceirização de cosméticos que atua em toda a cadeia de produção para marcas que desejam lançar produtos próprios. A empresa gerencia todo o processo, desde o primeiro contato com o cliente até a entrega dos produtos finalizados, incluindo:
+
+Negociação comercial
+Pesquisa e desenvolvimento (P&D)
+Criação de embalagens
+Rotulagem
+Notificação na Anvisa
+Produção em escala
+Expedição final dos pedidos
+O único aspecto fora do escopo da empresa é a entrega direta ao consumidor final, que permanece sob responsabilidade do cliente.
+
+Objetivos do Sistema
+O sistema tem como principais objetivos:
+
+Controle de Processos: Automatizar o fluxo dos projetos, minimizando falhas humanas
+Centralização de Informações: Oferecer visibilidade unificada de fórmulas, embalagens, aprovações e prazos
+Comunicação Integrada: Facilitar a comunicação entre setores
+Gestão Eficiente: Otimizar o gerenciamento de tarefas e cronogramas
+Rastreabilidade Completa: Permitir o acompanhamento integral desde a venda até a expedição
+Inicialmente, o sistema será de uso exclusivo da equipe interna, com possibilidade de expansão futura para acesso de clientes ao acompanhamento de seus projetos.
+
+Identidade Visual
+Paleta de Cores: Verde como cor principal, representando a identidade visual da Kreme
+Responsividade: Interface adaptável a diferentes dispositivos (desktop, tablet, mobile)
+Usabilidade: Design intuitivo e de fácil navegação para todos os perfis de usuário
+Perfis de Usuário e Permissões
+O sistema operará com controle granular de acesso, onde cada usuário terá permissões específicas de acordo com sua função:
+
+PERFIL	DESCRIÇÃO	PERMISSÕES PRINCIPAIS
+Administrador Geral	Supervisão completa do sistema	Acesso total, gestão de usuários, configurações e relatórios
+Gerente de Projetos	Coordenação macro dos projetos	Visualização de todos os projetos, controle de prazos, desbloqueio de etapas
+Vendedora	Ponto de contato com o cliente	Criação de projetos, coleta de briefing, envio de aprovações
+Laboratorista (P&D)	Desenvolvimento de fórmulas	Criação e edição de fórmulas, registro de amostras, atualização de status
+Designer	Criação visual dos produtos	Acesso ao briefing, upload de mockups e rótulos
+Notificador ANVISA	Regularização dos produtos	Anexo de documentos, geração de boletos, registro de processos
+Manipulador	Produção dos produtos	Visualização de fichas técnicas, registro de produção
+Rotulador	Aplicação de rótulos	Impressão e aplicação de rótulos, atualização de status
+Expedição	Finalização e envio	Registro de embalagem, sinalização de liberação para entrega
+⟵
+Deslize para ver mais
+⟶
+
+Fluxo Operacional Detalhado
+1. Venda
+Descrição: Início do projeto através do contato da vendedora com o cliente.
+
+Funcionalidades:
+
+Formulário de cadastro de novo projeto
+Campos para dados do cliente (nome, CNPJ, contato)
+Seleção de produtos desejados
+Especificação de volume e embalagem
+Catálogo digital de embalagens com fotos e especificações
+Notificação automática para P&D após criação
+Exemplo de Caso de Uso:
+
+A vendedora registra que o Cliente X deseja lançar um shampoo e condicionador de 500ml com fragrância de baunilha e óleo de coco. Ela seleciona as embalagens do catálogo digital, preenche os dados do cliente e cria o projeto.
+
+2. P&D — Fórmulas e Amostras
+Descrição: Desenvolvimento das fórmulas e produção de amostras pelo laboratório.
+
+Funcionalidades:
+
+Interface para criação de fórmulas com ingredientes e percentuais
+Cálculo automático de quantidades em gramas baseado no volume
+Cálculo automático de custos por ingrediente e total
+Sistema de versionamento de fórmulas
+Kanban para acompanhamento do status (Criação → Amostra → Aprovada)
+Registro de produção e envio de amostras
+Sistema de aprovação com feedback do cliente
+Exemplo de Caso de Uso:
+
+O laboratorista recebe a notificação do novo projeto e cria uma fórmula para o shampoo de 500ml, definindo os ingredientes:
+
+Água deionizada: 65%
+Lauril Éter Sulfato de Sódio: 10% (R$12/kg)
+Essência de Baunilha: 2% (R$80/kg)
+O sistema calcula automaticamente o custo estimado de R$1,80 por unidade. Após produzir a amostra física, o status é atualizado para "Amostra Produzida" e a vendedora é notificada.
+
+3. Design de Rótulo
+Descrição: Criação visual dos rótulos e mockups dos produtos.
+
+Funcionalidades:
+
+Acesso ao briefing completo do cliente
+Visualização da embalagem selecionada e dimensões do rótulo
+Acesso aos ativos principais da fórmula aprovada
+Upload de mockups 3D e arquivos de rótulo
+Sistema de versionamento de designs
+Fluxo de aprovação com cliente via vendedora
+Notificação automática após aprovação
+Exemplo de Caso de Uso:
+
+O designer recebe o projeto liberado com a embalagem escolhida (PET âmbar 500ml) e o briefing que inclui o logotipo do cliente, inspirações e paleta de cores. Ele cria o mockup 3D e o arquivo final do rótulo, fazendo o upload no sistema. A vendedora visualiza e envia para aprovação do cliente.
+
+4. Notificação na ANVISA
+Descrição: Processo de regularização dos produtos junto à ANVISA.
+
+Funcionalidades:
+
+Acesso aos rótulos finais aprovados
+Área para registro do número de processo da notificação
+Upload do boleto gerado pela ANVISA
+Controle de status (Aguardando pagamento → Pago → Liberado)
+Notificação automática após confirmação de pagamento
+Liberação do rótulo para impressão
+Exemplo de Caso de Uso:
+
+O notificador acessa o projeto, baixa o rótulo final aprovado e realiza o processo no portal da ANVISA. Após gerar o boleto, anexa-o ao sistema junto com o número do processo. O status fica como "Aguardando pagamento" até a confirmação, quando então libera o projeto para produção.
+
+5. Produção
+Descrição: Fabricação e envase dos produtos.
+
+Funcionalidades:
+
+Geração automática de pauta de produção
+Visualização da ficha técnica detalhada
+Especificação de embalagem e quantidade
+Registro de início e término da produção
+Controle de lotes
+Notificação automática para rotulagem após conclusão
+Exemplo de Caso de Uso:
+
+O sistema gera uma pauta para produzir 100 unidades de Shampoo 500ml do Cliente X, com a Fórmula Y e Embalagem PET âmbar. O manipulador visualiza a ficha técnica completa, registra o início da produção, executa o envase e marca como concluído ao finalizar.
+
+6. Rotulagem
+Descrição: Impressão e aplicação dos rótulos nas embalagens.
+
+Funcionalidades:
+
+Acesso aos rótulos finais com número de processo ANVISA
+Sistema de impressão integrado
+Registro de aplicação
+Controle de lotes rotulados
+Notificação automática para expedição
+Exemplo de Caso de Uso:
+
+O rotulador recebe a notificação de produtos envasados, acessa o rótulo final com o número do processo ANVISA, imprime a quantidade necessária e aplica nas embalagens. Após concluir, registra no sistema e libera para expedição.
+
+7. Expedição
+Descrição: Embalagem final e preparação para envio.
+
+Funcionalidades:
+
+Visualização de produtos finalizados por projeto
+Registro de encaixotamento
+Marcação de "Pronto para entrega"
+Notificação automática para vendedora
+Finalização e arquivamento do projeto
+Exemplo de Caso de Uso:
+
+O responsável pela expedição visualiza os produtos rotulados, organiza o encaixotamento e marca como "Pronto para entrega". A vendedora recebe uma notificação para informar o cliente sobre a conclusão do pedido.
+
+Módulos do Sistema
+1. Dashboard Principal
+Funcionalidades:
+
+Visão geral de todos os projetos ativos
+Filtros por cliente, status e responsável
+Indicadores de performance (KPIs)
+Alertas de prazos próximos ou vencidos
+Acesso rápido às principais funções
+2. Gestão de Projetos
+Funcionalidades:
+
+Criação e edição de projetos
+Timeline visual do progresso
+Histórico completo de atividades
+Anexo de documentos
+Sistema de comentários por etapa
+Controle de prazos e alertas
+3. Gestão de Fórmulas
+Funcionalidades:
+
+Editor de fórmulas com cálculos automáticos
+Biblioteca de ingredientes com custos
+Versionamento e histórico de alterações
+Kanban de status (Criação → Amostra → Aprovada)
+Cálculo de custo por unidade
+Geração de ficha técnica
+4. Cadastro de Embalagens
+Funcionalidades:
+
+Catálogo digital com fotos
+Dados técnicos (material, capacidade, dimensões)
+Informações de fornecedores
+Preço unitário atualizado
+Especificações de rótulo compatível
+Controle de estoque
+5. Painel de Design
+Funcionalidades:
+
+Acesso ao briefing do cliente
+Visualização de embalagens selecionadas
+Upload de mockups e rótulos
+Versionamento de arquivos
+Sistema de aprovação
+Integração com software de design
+6. Módulo ANVISA
+Funcionalidades:
+
+Checklist de documentos necessários
+Upload de rótulos finais
+Registro de número de processo
+Upload de boletos
+Controle de status de pagamento
+Histórico de notificações
+7. Controle de Produção
+Funcionalidades:
+
+Pautas de produção automáticas
+Visualização de fichas técnicas
+Registro de início e término
+Controle de lotes
+Rastreabilidade de insumos
+Cálculo de rendimento
+8. Gestão de Rotulagem
+Funcionalidades:
+
+Acesso aos rótulos finais aprovados
+Sistema de impressão integrado
+Controle de aplicação
+Registro de lotes
+Histórico de rotulagem
+9. Controle de Expedição
+Funcionalidades:
+
+Visualização de produtos finalizados
+Registro de encaixotamento
+Geração de romaneios
+Marcação de status de entrega
+Comunicação com vendedora
+10. Relatórios e Analytics
+Funcionalidades:
+
+Dashboard de projetos ativos e por status
+Relatórios de custos por produto e cliente
+Tempo médio por etapa
+Produtividade por função
+Exportação em PDF/Excel
+Gráficos e visualizações customizáveis
+Requisitos Técnicos
+Arquitetura do Sistema
+Plataforma: Aplicação web responsiva
+Acessibilidade: Compatível com desktop, tablet e dispositivos móveis
+Segurança: Autenticação de dois fatores, criptografia de dados sensíveis
+Backup: Sistema automático de backup diário
+Requisitos de Infraestrutura
+Servidor: Cloud-based com alta disponibilidade
+Banco de Dados: Relacional com suporte a transações complexas
+Armazenamento: Sistema escalável para arquivos e imagens
+Performance: Tempo de resposta inferior a 2 segundos para operações padrão
+Integrações
+Email: Sistema de notificações por email
+Impressão: Integração com impressoras de rótulos
+Exportação: Suporte a formatos PDF, Excel e CSV
+Possibilidade Futura: API para integração com portal do cliente
+Métricas de Sucesso
+Redução de 50% no tempo de processamento de projetos
+Diminuição de 80% em erros de comunicação entre setores
+Aumento de 30% na capacidade de gerenciamento simultâneo de projetos
+Melhoria de 40% na precisão de estimativas de custos e prazos
+100% de rastreabilidade em todas as etapas do processo
+Cronograma de Implementação Sugerido
+FASE	DESCRIÇÃO	DURAÇÃO ESTIMADA
+Fase 1	Levantamento detalhado de requisitos e prototipagem	4 semanas
+Fase 2	Desenvolvimento do core do sistema (Gestão de Projetos, Fórmulas e Embalagens)	8 semanas
+Fase 3	Implementação dos módulos de Design, ANVISA e Produção	6 semanas
+Fase 4	Desenvolvimento dos módulos de Rotulagem e Expedição	4 semanas
+Fase 5	Implementação de Relatórios e Analytics	3 semanas
+Fase 6	Testes, ajustes e treinamento	5 semanas
+Fase 7	Lançamento e monitoramento	2 semanas
+⟵
+Deslize para ver mais
+⟶
+
+Considerações Futuras
+Portal do Cliente: Desenvolvimento de interface externa para clientes acompanharem seus projetos
+Aplicativo Mobile: Versão específica para dispositivos móveis com funcionalidades essenciais
+Inteligência Artificial: Implementação de previsões de demanda e sugestões de fórmulas
+Integração com ERP: Conexão com sistemas financeiros e de estoque
+Conclusão
+O Sistema de Gestão de Projetos Kreme representa uma solução abrangente para automatizar e otimizar todo o fluxo operacional da empresa, desde a venda até a expedição final dos produtos. Com foco na rastreabilidade, controle de processos e comunicação eficiente entre setores, o sistema promete transformar a gestão de projetos de terceirização de cosméticos, garantindo maior produtividade, redução de erros e melhor experiência tanto para a equipe interna quanto para os clientes.

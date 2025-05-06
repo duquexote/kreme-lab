@@ -1,0 +1,441 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Modelo de Usuário
+model User {
+  id                String              @id @default(uuid())
+  email             String              @unique
+  name              String
+  password          String
+  role              UserRole
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  active            Boolean             @default(true)
+  projects          Project[]           @relation("ProjectManager")
+  salesProjects     Project[]           @relation("ProjectSeller")
+  formulasCreated   Formula[]
+  designsCreated    Design[]
+  anvisaProcesses   AnvisaNotification[]
+  productionRecords ProductionRecord[]
+  labelingRecords   LabelingRecord[]
+  shippingRecords   ShippingRecord[]
+  notifications     Notification[]      @relation("NotificationReceiver")
+  sentNotifications Notification[]      @relation("NotificationSender")
+  comments          Comment[]
+  activities        Activity[]
+}
+
+enum UserRole {
+  ADMIN
+  PROJECT_MANAGER
+  SELLER
+  LAB_TECHNICIAN
+  DESIGNER
+  ANVISA_NOTIFIER
+  PRODUCTION
+  LABELING
+  SHIPPING
+}
+
+// Modelo de Cliente
+model Client {
+  id          String    @id @default(uuid())
+  name        String
+  cnpj        String    @unique
+  email       String?
+  phone       String?
+  address     String?
+  contactName String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  active      Boolean   @default(true)
+  projects    Project[]
+}
+
+// Modelo de Projeto
+model Project {
+  id                String              @id @default(uuid())
+  name              String
+  description       String?
+  status            ProjectStatus       @default(SALES)
+  priority          Priority            @default(MEDIUM)
+  client            Client              @relation(fields: [clientId], references: [id])
+  clientId          String
+  manager           User?               @relation("ProjectManager", fields: [managerId], references: [id])
+  managerId         String?
+  seller            User                @relation("ProjectSeller", fields: [sellerId], references: [id])
+  sellerId          String
+  startDate         DateTime            @default(now())
+  expectedEndDate   DateTime?
+  completedDate     DateTime?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  products          Product[]
+  activities        Activity[]
+  comments          Comment[]
+  notifications     Notification[]
+  anvisaProcesses   AnvisaNotification[]
+  productionRecords ProductionRecord[]
+  labelingRecords   LabelingRecord[]
+  shippingRecords   ShippingRecord[]
+}
+
+enum ProjectStatus {
+  SALES
+  FORMULA_DEVELOPMENT
+  DESIGN
+  ANVISA_NOTIFICATION
+  PRODUCTION
+  LABELING
+  SHIPPING
+  COMPLETED
+  CANCELLED
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+// Modelo de Produto
+model Product {
+  id                String              @id @default(uuid())
+  name              String
+  description       String?
+  volume            Float
+  volumeUnit        VolumeUnit
+  quantity          Int
+  status            ProductStatus       @default(FORMULA_PENDING)
+  project           Project             @relation(fields: [projectId], references: [id])
+  projectId         String
+  packaging         Packaging           @relation(fields: [packagingId], references: [id])
+  packagingId       String
+  approvedFormula   Formula?            @relation("ApprovedFormula", fields: [approvedFormulaId], references: [id])
+  approvedFormulaId String?
+  formulas          Formula[]           @relation("ProductFormulas")
+  designs           Design[]
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  productionRecords ProductionRecord[]
+  labelingRecords   LabelingRecord[]
+  shippingRecords   ShippingRecord[]
+}
+
+enum ProductStatus {
+  FORMULA_PENDING
+  FORMULA_IN_DEVELOPMENT
+  FORMULA_APPROVED
+  DESIGN_PENDING
+  DESIGN_IN_DEVELOPMENT
+  DESIGN_APPROVED
+  ANVISA_PENDING
+  ANVISA_SUBMITTED
+  ANVISA_APPROVED
+  PRODUCTION_PENDING
+  PRODUCTION_IN_PROGRESS
+  PRODUCTION_COMPLETED
+  LABELING_PENDING
+  LABELING_COMPLETED
+  SHIPPING_PENDING
+  SHIPPING_COMPLETED
+}
+
+enum VolumeUnit {
+  ML
+  L
+  G
+  KG
+}
+
+// Modelo de Embalagem
+model Packaging {
+  id          String    @id @default(uuid())
+  name        String
+  description String?
+  material    String
+  capacity    Float
+  capacityUnit VolumeUnit
+  price       Float
+  supplier    String?
+  imageUrl    String?
+  height      Float?
+  width       Float?
+  depth       Float?
+  labelWidth  Float?
+  labelHeight Float?
+  stock       Int       @default(0)
+  active      Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  products    Product[]
+}
+
+// Modelo de Ingrediente
+model Ingredient {
+  id           String              @id @default(uuid())
+  name         String
+  description  String?
+  inci         String              @unique
+  pricePerKg   Float
+  supplier     String?
+  stock        Float               @default(0)
+  active       Boolean             @default(true)
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  formulaItems FormulaIngredient[]
+}
+
+// Modelo de Fórmula
+model Formula {
+  id                String              @id @default(uuid())
+  version           Int                 @default(1)
+  name              String
+  description       String?
+  status            FormulaStatus       @default(DRAFT)
+  product           Product             @relation("ProductFormulas", fields: [productId], references: [id])
+  productId         String
+  creator           User                @relation(fields: [creatorId], references: [id])
+  creatorId         String
+  totalCost         Float               @default(0)
+  ingredients       FormulaIngredient[]
+  approvedForProduct Product?            @relation("ApprovedFormula")
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  sampleProduced    Boolean             @default(false)
+  sampleSentDate    DateTime?
+  approvalDate      DateTime?
+  comments          Comment[]
+}
+
+enum FormulaStatus {
+  DRAFT
+  SAMPLE_PRODUCED
+  SAMPLE_SENT
+  APPROVED
+  REJECTED
+}
+
+// Modelo de Relação Fórmula-Ingrediente
+model FormulaIngredient {
+  id           String     @id @default(uuid())
+  formula      Formula    @relation(fields: [formulaId], references: [id], onDelete: Cascade)
+  formulaId    String
+  ingredient   Ingredient @relation(fields: [ingredientId], references: [id])
+  ingredientId String
+  percentage   Float
+  grams        Float
+  cost         Float
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@unique([formulaId, ingredientId])
+}
+
+// Modelo de Design
+model Design {
+  id           String       @id @default(uuid())
+  version      Int          @default(1)
+  name         String
+  description  String?
+  status       DesignStatus @default(DRAFT)
+  product      Product      @relation(fields: [productId], references: [id])
+  productId    String
+  designer     User         @relation(fields: [designerId], references: [id])
+  designerId   String
+  mockupUrl    String?
+  labelFileUrl String?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  approvalDate DateTime?
+  comments     Comment[]
+}
+
+enum DesignStatus {
+  DRAFT
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+}
+
+// Modelo de Notificação ANVISA
+model AnvisaNotification {
+  id              String           @id @default(uuid())
+  project         Project          @relation(fields: [projectId], references: [id])
+  projectId       String
+  notifier        User             @relation(fields: [notifierId], references: [id])
+  notifierId      String
+  processNumber   String?
+  status          AnvisaStatus     @default(PENDING)
+  paymentSlipUrl  String?
+  paymentSlipCode String?
+  paymentDueDate  DateTime?
+  paymentDate     DateTime?
+  notificationDate DateTime?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  comments        Comment[]
+}
+
+enum AnvisaStatus {
+  PENDING
+  SUBMITTED
+  PAYMENT_PENDING
+  PAYMENT_CONFIRMED
+  APPROVED
+  REJECTED
+}
+
+// Modelo de Registro de Produção
+model ProductionRecord {
+  id          String    @id @default(uuid())
+  project     Project   @relation(fields: [projectId], references: [id])
+  projectId   String
+  product     Product   @relation(fields: [productId], references: [id])
+  productId   String
+  operator    User      @relation(fields: [operatorId], references: [id])
+  operatorId  String
+  batchNumber String    @unique
+  quantity    Int
+  startDate   DateTime
+  endDate     DateTime?
+  notes       String?
+  status      ProductionStatus @default(SCHEDULED)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+enum ProductionStatus {
+  SCHEDULED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+// Modelo de Registro de Rotulagem
+model LabelingRecord {
+  id          String        @id @default(uuid())
+  project     Project       @relation(fields: [projectId], references: [id])
+  projectId   String
+  product     Product       @relation(fields: [productId], references: [id])
+  productId   String
+  operator    User          @relation(fields: [operatorId], references: [id])
+  operatorId  String
+  batchNumber String
+  quantity    Int
+  startDate   DateTime
+  endDate     DateTime?
+  status      LabelingStatus @default(PENDING)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+enum LabelingStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+// Modelo de Registro de Expedição
+model ShippingRecord {
+  id          String        @id @default(uuid())
+  project     Project       @relation(fields: [projectId], references: [id])
+  projectId   String
+  product     Product       @relation(fields: [productId], references: [id])
+  productId   String
+  operator    User          @relation(fields: [operatorId], references: [id])
+  operatorId  String
+  batchNumber String
+  quantity    Int
+  packagingDate DateTime
+  readyForPickupDate DateTime?
+  status      ShippingStatus @default(PENDING)
+  notes       String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+enum ShippingStatus {
+  PENDING
+  PACKAGING
+  READY_FOR_PICKUP
+  COMPLETED
+}
+
+// Modelo de Atividade (para histórico)
+model Activity {
+  id          String       @id @default(uuid())
+  project     Project      @relation(fields: [projectId], references: [id])
+  projectId   String
+  user        User         @relation(fields: [userId], references: [id])
+  userId      String
+  action      String
+  description String?
+  entityType  EntityType
+  entityId    String
+  createdAt   DateTime     @default(now())
+}
+
+enum EntityType {
+  PROJECT
+  PRODUCT
+  FORMULA
+  DESIGN
+  ANVISA
+  PRODUCTION
+  LABELING
+  SHIPPING
+}
+
+// Modelo de Comentário
+model Comment {
+  id               String             @id @default(uuid())
+  content          String
+  user             User               @relation(fields: [userId], references: [id])
+  userId           String
+  project          Project?           @relation(fields: [projectId], references: [id])
+  projectId        String?
+  formula          Formula?           @relation(fields: [formulaId], references: [id])
+  formulaId        String?
+  design           Design?            @relation(fields: [designId], references: [id])
+  designId         String?
+  anvisaNotification AnvisaNotification? @relation(fields: [anvisaNotificationId], references: [id])
+  anvisaNotificationId String?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+}
+
+// Modelo de Notificação
+model Notification {
+  id          String           @id @default(uuid())
+  title       String
+  message     String
+  type        NotificationType
+  read        Boolean          @default(false)
+  project     Project?         @relation(fields: [projectId], references: [id])
+  projectId   String?
+  sender      User             @relation("NotificationSender", fields: [senderId], references: [id])
+  senderId    String
+  receiver    User             @relation("NotificationReceiver", fields: [receiverId], references: [id])
+  receiverId  String
+  createdAt   DateTime         @default(now())
+  readAt      DateTime?
+}
+
+enum NotificationType {
+  INFO
+  WARNING
+  ALERT
+  SUCCESS
+}

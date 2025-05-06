@@ -1,0 +1,242 @@
+flowchart TD
+    %% Início do Sistema
+    Start([Início]) --> Login[Login do Usuário]
+    Login --> Auth{Autenticação}
+    Auth -->|Falha| LoginError[Erro de Login]
+    LoginError --> Login
+    
+    %% Autenticação e Dashboard
+    Auth -->|Sucesso| Dashboard[Dashboard Principal]
+    Dashboard --> RoleCheck{Verificar Perfil}
+    
+    %% Menu Principal
+    Dashboard --> MainMenu[Menu Principal]
+    MainMenu --> ViewProjects[Ver Projetos]
+    MainMenu --> Reports[Relatórios]
+    MainMenu --> Settings[Configurações]
+    MainMenu --> Notifications[Notificações]
+    
+    %% Fluxo de Projetos
+    ViewProjects --> ProjectsList[Lista de Projetos]
+    ProjectsList --> FilterProjects[Filtrar Projetos]
+    ProjectsList --> SearchProjects[Buscar Projetos]
+    ProjectsList --> SelectProject[Selecionar Projeto]
+    
+    SelectProject --> ProjectDetails[Detalhes do Projeto]
+    ProjectDetails --> ProjectTimeline[Timeline do Projeto]
+    ProjectDetails --> ProjectComments[Comentários]
+    ProjectDetails --> ProjectDocuments[Documentos]
+    ProjectDetails --> ProjectProducts[Produtos do Projeto]
+    
+    %% Fluxo de Produtos
+    ProjectProducts --> SelectProduct[Selecionar Produto]
+    SelectProduct --> ProductDetails[Detalhes do Produto]
+    ProductDetails --> ProductFormulas[Fórmulas]
+    ProductDetails --> ProductDesigns[Designs]
+    ProductDetails --> ProductAnvisa[Notificação ANVISA]
+    ProductDetails --> ProductProduction[Produção]
+    ProductDetails --> ProductLabeling[Rotulagem]
+    ProductDetails --> ProductShipping[Expedição]
+    
+    %% Fluxo de Vendedor
+    RoleCheck -->|Vendedor| SellerDashboard[Dashboard do Vendedor]
+    SellerDashboard --> CreateProject[Criar Novo Projeto]
+    CreateProject --> ClientSelection[Selecionar Cliente]
+    ClientSelection --> ClientExists{Cliente Existe?}
+    ClientExists -->|Não| CreateClient[Criar Cliente]
+    ClientExists -->|Sim| SelectExistingClient[Selecionar Cliente Existente]
+    CreateClient --> ProjectBasicInfo[Informações Básicas do Projeto]
+    SelectExistingClient --> ProjectBasicInfo
+    
+    ProjectBasicInfo --> AddProducts[Adicionar Produtos]
+    AddProducts --> ProductInfo[Informações do Produto]
+    ProductInfo --> SelectPackaging[Selecionar Embalagem]
+    SelectPackaging --> PackagingCatalog[Catálogo de Embalagens]
+    PackagingCatalog --> PackagingDetails[Detalhes da Embalagem]
+    PackagingDetails --> ConfirmPackaging[Confirmar Seleção]
+    ConfirmPackaging --> AddMoreProducts{Adicionar Mais?}
+    AddMoreProducts -->|Sim| ProductInfo
+    AddMoreProducts -->|Não| CollectBriefing[Coletar Briefing]
+    CollectBriefing --> SubmitProject[Enviar Projeto]
+    SubmitProject --> NotifyLab[Notificar Laboratório]
+    
+    SellerDashboard --> ManageSamples[Gerenciar Amostras]
+    ManageSamples --> SamplesList[Lista de Amostras]
+    SamplesList --> SampleSent[Marcar como Enviada]
+    SampleSent --> ClientFeedback[Registrar Feedback]
+    ClientFeedback --> ApprovalDecision{Aprovado?}
+    ApprovalDecision -->|Sim| ApproveFormula[Aprovar Fórmula]
+    ApprovalDecision -->|Não| RejectFormula[Rejeitar Fórmula]
+    ApproveFormula --> NotifyDesign[Notificar Design]
+    RejectFormula --> NotifyLabRejection[Notificar Lab sobre Rejeição]
+    
+    SellerDashboard --> ManageDesigns[Gerenciar Designs]
+    ManageDesigns --> DesignsList[Lista de Designs]
+    DesignsList --> SendDesignToClient[Enviar para Cliente]
+    SendDesignToClient --> DesignFeedback[Registrar Feedback]
+    DesignFeedback --> DesignApproval{Aprovado?}
+    DesignApproval -->|Sim| ApproveDesign[Aprovar Design]
+    DesignApproval -->|Não| RejectDesign[Rejeitar Design]
+    ApproveDesign --> NotifyAnvisa[Notificar ANVISA]
+    RejectDesign --> NotifyDesignRejection[Notificar Designer sobre Rejeição]
+    
+    %% Fluxo de Laboratório
+    RoleCheck -->|Laboratorista| LabDashboard[Dashboard do Laboratório]
+    LabDashboard --> PendingFormulas[Fórmulas Pendentes]
+    PendingFormulas --> SelectFormulaProject[Selecionar Projeto]
+    SelectFormulaProject --> CreateFormula[Criar Fórmula]
+    CreateFormula --> FormulaEditor[Editor de Fórmula]
+    FormulaEditor --> AddIngredient[Adicionar Ingrediente]
+    AddIngredient --> IngredientsList[Lista de Ingredientes]
+    IngredientsList --> SelectIngredient[Selecionar Ingrediente]
+    SelectIngredient --> SetPercentage[Definir Percentual]
+    SetPercentage --> CalculateCost[Calcular Custo]
+    CalculateCost --> AddMoreIngredients{Adicionar Mais?}
+    AddMoreIngredients -->|Sim| AddIngredient
+    AddMoreIngredients -->|Não| SaveFormula[Salvar Fórmula]
+    SaveFormula --> FormulaVersioning[Versionamento]
+    
+    LabDashboard --> ProduceSample[Produzir Amostra]
+    ProduceSample --> SelectFormula[Selecionar Fórmula]
+    SelectFormula --> MarkSampleProduced[Marcar como Produzida]
+    MarkSampleProduced --> NotifySeller[Notificar Vendedor]
+    
+    LabDashboard --> RejectedFormulas[Fórmulas Rejeitadas]
+    RejectedFormulas --> ViewRejectionFeedback[Ver Feedback]
+    ViewRejectionFeedback --> ReviseFormula[Revisar Fórmula]
+    ReviseFormula --> FormulaEditor
+    
+    %% Fluxo de Designer
+    RoleCheck -->|Designer| DesignerDashboard[Dashboard do Designer]
+    DesignerDashboard --> PendingDesigns[Designs Pendentes]
+    PendingDesigns --> SelectDesignProject[Selecionar Projeto]
+    SelectDesignProject --> ViewBriefing[Ver Briefing]
+    ViewBriefing --> ViewPackaging[Ver Embalagem]
+    ViewPackaging --> ViewFormula[Ver Fórmula Aprovada]
+    ViewFormula --> CreateDesign[Criar Design]
+    CreateDesign --> UploadMockup[Upload de Mockup]
+    UploadMockup --> UploadLabel[Upload de Rótulo]
+    UploadLabel --> SaveDesign[Salvar Design]
+    SaveDesign --> DesignVersioning[Versionamento]
+    SaveDesign --> NotifySellerDesign[Notificar Vendedor]
+    
+    DesignerDashboard --> RejectedDesigns[Designs Rejeitados]
+    RejectedDesigns --> ViewDesignFeedback[Ver Feedback]
+    ViewDesignFeedback --> ReviseDesign[Revisar Design]
+    ReviseDesign --> CreateDesign
+    
+    %% Fluxo de Notificador ANVISA
+    RoleCheck -->|Notificador ANVISA| AnvisaDashboard[Dashboard ANVISA]
+    AnvisaDashboard --> PendingNotifications[Notificações Pendentes]
+    PendingNotifications --> SelectAnvisaProject[Selecionar Projeto]
+    SelectAnvisaProject --> DownloadLabel[Baixar Rótulo]
+    DownloadLabel --> SubmitAnvisa[Submeter à ANVISA]
+    SubmitAnvisa --> EnterProcessNumber[Registrar Número do Processo]
+    EnterProcessNumber --> UploadPaymentSlip[Upload do Boleto]
+    UploadPaymentSlip --> SetDueDate[Definir Data de Vencimento]
+    SetDueDate --> SaveAnvisaProcess[Salvar Processo]
+    SaveAnvisaProcess --> NotifySellerPayment[Notificar Vendedor sobre Pagamento]
+    
+    AnvisaDashboard --> PendingPayment[Aguardando Pagamento]
+    PendingPayment --> ConfirmPayment[Confirmar Pagamento]
+    ConfirmPayment --> ApproveAnvisa[Aprovar Processo]
+    ApproveAnvisa --> NotifyProduction[Notificar Produção]
+    
+    %% Fluxo de Produção
+    RoleCheck -->|Manipulador| ProductionDashboard[Dashboard de Produção]
+    ProductionDashboard --> PendingProduction[Produções Pendentes]
+    PendingProduction --> SelectProductionProject[Selecionar Projeto]
+    SelectProductionProject --> ViewTechnicalSheet[Ver Ficha Técnica]
+    ViewTechnicalSheet --> StartProduction[Iniciar Produção]
+    StartProduction --> GenerateBatchNumber[Gerar Número de Lote]
+    GenerateBatchNumber --> RecordStartTime[Registrar Início]
+    RecordStartTime --> ProductionInProgress[Produção em Andamento]
+    ProductionInProgress --> CompleteProduction[Finalizar Produção]
+    CompleteProduction --> RecordEndTime[Registrar Término]
+    RecordEndTime --> RecordQuantity[Registrar Quantidade]
+    RecordQuantity --> SaveProductionRecord[Salvar Registro]
+    SaveProductionRecord --> NotifyLabeling[Notificar Rotulagem]
+    
+    %% Fluxo de Rotulagem
+    RoleCheck -->|Rotulador| LabelingDashboard[Dashboard de Rotulagem]
+    LabelingDashboard --> PendingLabeling[Rotulagens Pendentes]
+    PendingLabeling --> SelectLabelingProject[Selecionar Projeto]
+    SelectLabelingProject --> ViewLabelFile[Ver Arquivo do Rótulo]
+    ViewLabelFile --> PrintLabels[Imprimir Rótulos]
+    PrintLabels --> StartLabeling[Iniciar Rotulagem]
+    StartLabeling --> RecordLabelingStart[Registrar Início]
+    RecordLabelingStart --> LabelingInProgress[Rotulagem em Andamento]
+    LabelingInProgress --> CompleteLabeling[Finalizar Rotulagem]
+    CompleteLabeling --> RecordLabelingEnd[Registrar Término]
+    RecordLabelingEnd --> SaveLabelingRecord[Salvar Registro]
+    SaveLabelingRecord --> NotifyShipping[Notificar Expedição]
+    
+    %% Fluxo de Expedição
+    RoleCheck -->|Expedição| ShippingDashboard[Dashboard de Expedição]
+    ShippingDashboard --> PendingShipping[Expedições Pendentes]
+    PendingShipping --> SelectShippingProject[Selecionar Projeto]
+    SelectShippingProject --> StartPackaging[Iniciar Embalagem]
+    StartPackaging --> RecordPackagingStart[Registrar Início]
+    RecordPackagingStart --> PackagingInProgress[Embalagem em Andamento]
+    PackagingInProgress --> CompletePackaging[Finalizar Embalagem]
+    CompletePackaging --> MarkReadyForPickup[Marcar como Pronto]
+    MarkReadyForPickup --> SaveShippingRecord[Salvar Registro]
+    SaveShippingRecord --> NotifySellerCompletion[Notificar Vendedor sobre Conclusão]
+    
+    %% Fluxo de Gerente de Projetos
+    RoleCheck -->|Gerente de Projetos| ManagerDashboard[Dashboard do Gerente]
+    ManagerDashboard --> ProjectsOverview[Visão Geral de Projetos]
+    ProjectsOverview --> ProjectsKanban[Kanban de Projetos]
+    ProjectsOverview --> ProjectsGantt[Gráfico de Gantt]
+    ProjectsOverview --> ProjectsMetrics[Métricas de Projetos]
+    
+    ManagerDashboard --> UnlockStages[Desbloquear Etapas]
+    UnlockStages --> SelectStageProject[Selecionar Projeto]
+    SelectStageProject --> ViewBlockedStage[Ver Etapa Bloqueada]
+    ViewBlockedStage --> ConfirmUnlock[Confirmar Desbloqueio]
+    ConfirmUnlock --> NotifyTeam[Notificar Equipe]
+    
+    ManagerDashboard --> AdjustDeadlines[Ajustar Prazos]
+    AdjustDeadlines --> SelectDeadlineProject[Selecionar Projeto]
+    SelectDeadlineProject --> ModifyDeadline[Modificar Prazo]
+    ModifyDeadline --> SaveDeadline[Salvar Prazo]
+    SaveDeadline --> NotifyTeamDeadline[Notificar Equipe sobre Prazo]
+    
+    %% Fluxo de Administrador
+    RoleCheck -->|Administrador| AdminDashboard[Dashboard do Administrador]
+    AdminDashboard --> UserManagement[Gestão de Usuários]
+    UserManagement --> UsersList[Lista de Usuários]
+    UsersList --> CreateUser[Criar Usuário]
+    UsersList --> EditUser[Editar Usuário]
+    UsersList --> DeactivateUser[Desativar Usuário]
+    
+    AdminDashboard --> SystemSettings[Configurações do Sistema]
+    SystemSettings --> EmailSettings[Configurações de Email]
+    SystemSettings --> BackupSettings[Configurações de Backup]
+    SystemSettings --> SecuritySettings[Configurações de Segurança]
+    
+    AdminDashboard --> ActivityLogs[Logs de Atividade]
+    ActivityLogs --> FilterLogs[Filtrar Logs]
+    ActivityLogs --> ExportLogs[Exportar Logs]
+    
+    %% Componentes Comuns
+    Dashboard --> Notifications
+    Notifications --> NotificationsList[Lista de Notificações]
+    NotificationsList --> MarkAsRead[Marcar como Lida]
+    NotificationsList --> ViewNotification[Ver Notificação]
+    ViewNotification --> GoToEntity[Ir para Entidade]
+    
+    Dashboard --> UserProfile[Perfil do Usuário]
+    UserProfile --> EditProfile[Editar Perfil]
+    UserProfile --> ChangePassword[Alterar Senha]
+    UserProfile --> SetNotificationPreferences[Preferências de Notificação]
+    
+    Dashboard --> Help[Ajuda]
+    Help --> UserGuide[Manual do Usuário]
+    Help --> FAQ[Perguntas Frequentes]
+    Help --> ContactSupport[Contatar Suporte]
+    
+    Dashboard --> Logout[Sair]
+    Logout --> ConfirmLogout{Confirmar Saída?}
+    ConfirmLogout -->|Sim| Login
+    ConfirmLogout -->|Não| Dashboard
