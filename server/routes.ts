@@ -184,7 +184,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     hasRole(["ADMIN", "PROJECT_MANAGER", "SELLER"]),
     async (req, res) => {
       try {
-        const projectData = insertProjectSchema.parse(req.body);
+        // Pré-processamento de dados para lidar com datas
+        const formData = { ...req.body };
+
+        // Verificar se expectedEndDate existe e não é null
+        if (formData.expectedEndDate) {
+          try {
+            // Tentar converter para formato de data
+            const date = new Date(formData.expectedEndDate);
+            if (!isNaN(date.getTime())) {
+              formData.expectedEndDate = date.toISOString();
+            }
+          } catch (err) {
+            console.log("Erro ao processar data:", err);
+            formData.expectedEndDate = null;
+          }
+        } else {
+          formData.expectedEndDate = null;
+        }
+        
+        console.log("Dados do projeto processados:", formData);
+        const projectData = insertProjectSchema.parse(formData);
         
         // If seller is creating a project, set them as the seller
         if (req.user.role === "SELLER" && !projectData.sellerId) {
@@ -205,10 +225,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         res.status(201).json(project);
       } catch (error: any) {
+        console.error("Erro ao criar projeto:", error);
         if (error.name === "ZodError") {
           return res.status(400).json({ message: "Dados inválidos", errors: error.errors });
         }
-        res.status(500).json({ message: "Erro ao criar projeto" });
+        res.status(500).json({ message: "Erro ao criar projeto", error: error.message });
       }
     }
   );

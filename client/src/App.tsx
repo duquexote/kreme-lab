@@ -9,6 +9,7 @@ import DashboardPage from "@/pages/dashboard-page";
 import ProjectsPage from "@/pages/projects-page";
 import ProjectDetailsPage from "@/pages/project-details-page";
 import ClientsPage from "@/pages/clients-page";
+import PackagingsPage from "@/pages/packagings-page";
 import FormulasPage from "@/pages/formulas-page";
 import DesignsPage from "@/pages/designs-page";
 import AnvisaPage from "@/pages/anvisa-page";
@@ -28,6 +29,7 @@ function Router() {
       <ProtectedRoute path="/projects" component={ProjectsPage} />
       <ProtectedRoute path="/projects/:id" component={ProjectDetailsPage} />
       <ProtectedRoute path="/clients" component={ClientsPage} />
+      <ProtectedRoute path="/packagings" component={PackagingsPage} allowedRoles={["ADMIN", "PROJECT_MANAGER", "SELLER", "LAB_TECHNICIAN", "DESIGNER"]} />
       <ProtectedRoute path="/formulas" component={FormulasPage} allowedRoles={["ADMIN", "PROJECT_MANAGER", "LAB_TECHNICIAN"]} />
       <ProtectedRoute path="/designs" component={DesignsPage} allowedRoles={["ADMIN", "PROJECT_MANAGER", "DESIGNER"]} />
       <ProtectedRoute path="/anvisa" component={AnvisaPage} allowedRoles={["ADMIN", "PROJECT_MANAGER", "ANVISA_NOTIFIER"]} />
