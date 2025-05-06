@@ -287,14 +287,30 @@ export const productsRelations = relations(products, ({ one, many }) => ({
 }));
 
 // Ingredients table
+export const ingredientTypeEnum = pgEnum('ingredient_type', [
+  'AGUA',
+  'ATIVOS_ESPECIAIS',
+  'CONSERVANTE',
+  'EMOLIENTE',
+  'EMULSIONANTE',
+  'ESSENCIA',
+  'ESFOLIANTE',
+  'FILTRO_SOLAR',
+  'TENSOATIVO',
+  'OUTRO'
+]);
+
 export const ingredients = pgTable('ingredients', {
   id: uuid('id').defaultRandom().primaryKey(),
   name: text('name').notNull(),
   description: text('description'),
-  inci: text('inci').notNull().unique(),
-  pricePerKg: doublePrecision('price_per_kg').notNull(),
-  supplier: text('supplier'),
+  inciName: text('inci_name').notNull(),
+  quantity: doublePrecision('quantity').default(0).notNull(),
+  unit: text('unit').notNull(),
+  price: doublePrecision('price').notNull(),
+  type: ingredientTypeEnum('type').notNull(),
   stock: doublePrecision('stock').default(0).notNull(),
+  supplier: text('supplier'),
   active: boolean('active').default(true).notNull(),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull()

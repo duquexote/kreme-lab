@@ -129,13 +129,21 @@ export default function FormulasPage() {
             </p>
           </div>
           <div className="mt-4 md:mt-0">
-            {activeTab === "ingredients" && (
+            {activeTab === "ingredients" ? (
               <Button
                 onClick={() => setIsAddIngredientOpen(true)}
                 className="flex items-center gap-2"
               >
                 <PlusCircle className="h-4 w-4" />
                 Nova Matéria Prima
+              </Button>
+            ) : (
+              <Button
+                onClick={() => {/* Implementar criação de fórmula */}}
+                className="flex items-center gap-2"
+              >
+                <PlusCircle className="h-4 w-4" />
+                Nova Fórmula
               </Button>
             )}
           </div>
