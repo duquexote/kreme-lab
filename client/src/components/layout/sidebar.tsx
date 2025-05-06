@@ -24,9 +24,10 @@ interface SidebarProps {
   className?: string;
   isMobile?: boolean;
   closeMobileMenu?: () => void;
+  collapsed?: boolean;
 }
 
-export function Sidebar({ className, isMobile = false, closeMobileMenu }: SidebarProps) {
+export function Sidebar({ className, isMobile = false, closeMobileMenu, collapsed = false }: SidebarProps) {
   const [location] = useLocation();
   const { user, logoutMutation } = useAuth();
 
@@ -164,10 +165,11 @@ export function Sidebar({ className, isMobile = false, closeMobileMenu }: Sideba
                   (location === item.path || 
                     (item.path !== "/" && location.startsWith(item.path)))
                     ? "active"
-                    : ""
+                    : "",
+                  collapsed ? "justify-center px-0" : ""
                 )}>
                   {item.icon}
-                  {item.label}
+                  {!collapsed && item.label}
                 </div>
               </Link>
             </div>
@@ -181,14 +183,19 @@ export function Sidebar({ className, isMobile = false, closeMobileMenu }: Sideba
           <Avatar className="bg-primary-500 h-9 w-9">
             <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
           </Avatar>
-          <div className="ml-3">
-            <p className="text-sm font-medium text-sidebar-foreground">{user.name}</p>
-            <p className="text-xs text-sidebar-foreground/70">{getRoleDisplay(user.role)}</p>
-          </div>
+          {!collapsed && (
+            <div className="ml-3">
+              <p className="text-sm font-medium text-sidebar-foreground">{user.name}</p>
+              <p className="text-xs text-sidebar-foreground/70">{getRoleDisplay(user.role)}</p>
+            </div>
+          )}
           <Button 
             variant="ghost" 
             size="icon" 
-            className="ml-auto text-sidebar-foreground hover:text-sidebar-foreground/80 hover:bg-sidebar-accent"
+            className={cn(
+              "text-sidebar-foreground hover:text-sidebar-foreground/80 hover:bg-sidebar-accent",
+              collapsed ? "mx-auto" : "ml-auto"
+            )}
             onClick={handleLogout}
           >
             <LogOut className="h-5 w-5" />

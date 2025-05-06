@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { PlusCircle, Search, Edit, Trash } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import MainLayout from '@/components/layout/main-layout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -12,9 +11,29 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { PackagingForm } from '@/components/packagings/packaging-form';
+import MainLayout from '@/components/layout/main-layout';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+
+// Componente de formulário de embalagem temporário até criarmos o componente real
+interface PackagingFormProps {
+  onSuccess: () => void;
+  onCancel: () => void;
+  defaultValues?: Packaging;
+  packagingId?: string;
+  isEdit?: boolean;
+}
+
+function PackagingForm({ onSuccess, onCancel, defaultValues, packagingId, isEdit }: PackagingFormProps) {
+  return (
+    <div className="p-4">
+      <div className="flex justify-end space-x-2 mt-4">
+        <Button variant="outline" onClick={onCancel}>Cancelar</Button>
+        <Button onClick={onSuccess}>{isEdit ? 'Salvar alterações' : 'Criar embalagem'}</Button>
+      </div>
+    </div>
+  );
+}
 
 // Interface para os dados de embalagem
 interface Packaging {

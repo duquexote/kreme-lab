@@ -1,40 +1,37 @@
-import { useState } from "react";
-import Sidebar from "./sidebar";
-import Topbar from "./topbar";
-import { cn } from "@/lib/utils";
+import { ReactNode, useState } from 'react';
+import { cn } from '@/lib/utils';
+import Topbar from './topbar';
+import Sidebar from './sidebar';
 
 interface MainLayoutProps {
-  children: React.ReactNode;
+  children: ReactNode;
   className?: string;
 }
 
 export default function MainLayout({ children, className }: MainLayoutProps) {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+
+  const toggleSidebar = () => {
+    setIsSidebarOpen(!isSidebarOpen);
+  };
 
   return (
-    <div className="flex min-h-screen">
-      {/* Sidebar - desktop */}
-      <aside className="hidden md:block md:w-64 flex-shrink-0">
-        <Sidebar />
-      </aside>
-
-      {/* Mobile sidebar */}
-      {sidebarOpen && (
-        <div className="fixed inset-0 z-50 md:hidden">
-          <div
-            className="fixed inset-0 bg-black/50"
-            onClick={() => setSidebarOpen(false)}
-          ></div>
-          <div className="fixed inset-y-0 left-0 w-64 z-50">
-            <Sidebar isMobile closeMobileMenu={() => setSidebarOpen(false)} />
-          </div>
-        </div>
-      )}
+    <div className="flex h-screen overflow-hidden bg-background">
+      {/* Sidebar */}
+      <div
+        className={cn(
+          "h-screen transition-all duration-300 ease-in-out border-r",
+          isSidebarOpen ? "w-64" : "w-0 md:w-16",
+        )}
+      >
+        <Sidebar collapsed={!isSidebarOpen} />
+      </div>
 
       {/* Main content */}
-      <div className="flex-1 flex flex-col">
-        <Topbar onMenuButtonClick={() => setSidebarOpen(true)} />
-        <main className={cn("flex-1 bg-muted/20", className)}>
+      <div className="flex flex-col flex-1 h-screen overflow-hidden">
+        <Topbar onMenuButtonClick={toggleSidebar} />
+        
+        <main className={cn("flex-1 overflow-auto", className)}>
           {children}
         </main>
       </div>
