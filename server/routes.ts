@@ -441,6 +441,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
     }
   );
+  
+  app.get(
+    "/api/packagings/:id",
+    isAuthenticated,
+    async (req, res) => {
+      try {
+        const packaging = await storage.getPackaging(req.params.id);
+        
+        if (!packaging) {
+          return res.status(404).json({ message: "Embalagem não encontrada" });
+        }
+        
+        res.json(packaging);
+      } catch (error) {
+        res.status(500).json({ message: "Erro ao buscar embalagem" });
+      }
+    }
+  );
+  
+  app.put(
+    "/api/packagings/:id",
+    isAuthenticated,
+    hasRole(["ADMIN", "PROJECT_MANAGER"]),
+    async (req, res) => {
+      try {
+        const packagingId = req.params.id;
+        const existingPackaging = await storage.getPackaging(packagingId);
+        
+        if (!existingPackaging) {
+          return res.status(404).json({ message: "Embalagem não encontrada" });
+        }
+        
+        const packagingData = insertPackagingSchema.parse(req.body);
+        const updatedPackaging = await storage.updatePackaging(packagingId, packagingData);
+        
+        res.json(updatedPackaging);
+      } catch (error: any) {
+        if (error.name === "ZodError") {
+          return res.status(400).json({ message: "Dados inválidos", errors: error.errors });
+        }
+        res.status(500).json({ message: "Erro ao atualizar embalagem" });
+      }
+    }
+  );
 
   // Ingredients
   app.get(
