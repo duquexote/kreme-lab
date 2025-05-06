@@ -147,22 +147,23 @@ export function Sidebar({ className, isMobile = false, closeMobileMenu }: Sideba
       <div className="flex-1 overflow-y-auto py-4">
         <nav className="px-2 space-y-1">
           {filteredNavItems.map((item) => (
-            <Link 
-              key={item.path}
-              href={item.path}
-              onClick={handleLinkClick}
-            >
-              <a className={cn(
-                "sidebar-link",
-                (location === item.path || 
-                  (item.path !== "/" && location.startsWith(item.path)))
-                  ? "active"
-                  : ""
-              )}>
-                {item.icon}
-                {item.label}
-              </a>
-            </Link>
+            <div key={item.path} className="w-full">
+              <Link 
+                href={item.path}
+                onClick={handleLinkClick}
+              >
+                <div className={cn(
+                  "sidebar-link",
+                  (location === item.path || 
+                    (item.path !== "/" && location.startsWith(item.path)))
+                    ? "active"
+                    : ""
+                )}>
+                  {item.icon}
+                  {item.label}
+                </div>
+              </Link>
+            </div>
           ))}
         </nav>
       </div>

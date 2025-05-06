@@ -144,13 +144,18 @@ export function ProjectForm({
   
   // Form submission handler
   const onSubmit = (data: ProjectFormValues) => {
-    // If user is a seller and not editing, add sellerId
-    const submissionData = {
+    // Format the date to ISO string if it exists
+    const formattedData = {
       ...data,
+      // If expectedEndDate exists, convert it to a proper format
+      expectedEndDate: data.expectedEndDate 
+        ? new Date(data.expectedEndDate).toISOString().split('T')[0]
+        : undefined,
+      // If user is a seller and not editing, add sellerId
       sellerId: user?.id,
     };
     
-    createProjectMutation.mutate(submissionData);
+    createProjectMutation.mutate(formattedData);
   };
   
   const isLoading = isLoadingClients || isLoadingUsers || createProjectMutation.isPending;
