@@ -39,7 +39,7 @@
   --sidebar-foreground: 0 0% 100%;
   --sidebar-primary: 0 0% 100%;
   --sidebar-primary-foreground: 142 76% 36%;
-  --sidebar-accent: 142 100% 25%;
+  --sidebar-accent: 142 70% 25%;
   --sidebar-accent-foreground: 0 0% 100%;
   --sidebar-border: 142 100% 25%;
   --sidebar-ring: 142 100% 25%;
@@ -93,11 +93,11 @@
 @layer components {
   .sidebar-link {
     @apply flex items-center px-4 py-3 text-base font-medium rounded-md 
-    transition-colors duration-200 text-sidebar-foreground hover:bg-sidebar-accent;
+    transition-colors duration-200 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground;
   }
   
   .sidebar-link.active {
-    @apply bg-sidebar-accent;
+    @apply bg-sidebar-accent text-sidebar-foreground;
   }
   
   .sidebar-icon {

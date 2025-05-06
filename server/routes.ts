@@ -441,14 +441,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     hasRole(["ADMIN", "PROJECT_MANAGER", "LAB_TECHNICIAN"]),
     async (req, res) => {
       try {
-        const ingredientData = insertIngredientSchema.parse(req.body);
-        const ingredient = await storage.createIngredient(ingredientData);
+        // Validação manual dos campos obrigatórios para depurar o problema
+        if (!req.body.name || !req.body.inciName || req.body.quantity === undefined || 
+            !req.body.unit || req.body.price === undefined || !req.body.type) {
+          console.log("Dados do ingrediente inválidos:", req.body);
+          return res.status(400).json({ 
+            message: "Dados inválidos", 
+            errors: [
+              { code: "missing_fields", message: "Todos os campos obrigatórios devem ser fornecidos" }
+            ]
+          });
+        }
+
+        // Validar e converter tipos de dados
+        if (typeof req.body.quantity !== 'number' || isNaN(req.body.quantity)) {
+          req.body.quantity = parseFloat(req.body.quantity);
+        }
+        
+        if (typeof req.body.price !== 'number' || isNaN(req.body.price)) {
+          req.body.price = parseFloat(req.body.price);
+        }
+
+        console.log("Dados do ingrediente para criar:", req.body);
+        const ingredient = await storage.createIngredient(req.body);
+        console.log("Ingrediente criado:", ingredient);
         res.status(201).json(ingredient);
       } catch (error: any) {
+        console.error("Erro ao criar ingrediente:", error);
         if (error.name === "ZodError") {
           return res.status(400).json({ message: "Dados inválidos", errors: error.errors });
         }
-        res.status(500).json({ message: "Erro ao criar ingrediente" });
+        res.status(500).json({ message: "Erro ao criar ingrediente", error: error.message || error });
       }
     }
   );
