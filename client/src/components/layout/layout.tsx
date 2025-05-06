@@ -1,5 +1,6 @@
 import { useState, ReactNode } from "react";
 import { useLocation } from "wouter";
+import { X } from "lucide-react";
 import Sidebar from "./sidebar";
 import Header from "./header";
 import { cn } from "@/lib/utils";
