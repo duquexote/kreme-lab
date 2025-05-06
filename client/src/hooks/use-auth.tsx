@@ -12,6 +12,7 @@ import { z } from "zod";
 // Define the User type based on the schema but without the password
 type User = {
   id: string;
+  username: string;
   email: string;
   name: string;
   role: (typeof userRoleEnum.enumValues)[number];
@@ -30,12 +31,13 @@ type AuthContextType = {
 };
 
 type LoginData = {
-  email: string;
+  username: string;
   password: string;
 };
 
 // Registration data schema
 export const registerSchema = z.object({
+  username: z.string().min(3, "Nome de usuário deve ter pelo menos 3 caracteres"),
   email: z.string().email("Email inválido"),
   name: z.string().min(3, "Nome deve ter pelo menos 3 caracteres"),
   password: z.string().min(6, "Senha deve ter pelo menos 6 caracteres"),
