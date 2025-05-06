@@ -33,7 +33,7 @@ import { Loader2 } from "lucide-react";
 
 // Login schema
 const loginSchema = z.object({
-  email: z.string().email("Email inválido"),
+  username: z.string().min(3, "Nome de usuário deve ter pelo menos 3 caracteres"),
   password: z.string().min(1, "Senha é obrigatória"),
 });
 
@@ -48,7 +48,7 @@ export default function AuthPage() {
   const loginForm = useForm<LoginData>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      email: "",
+      username: "",
       password: "",
     },
   });
@@ -57,6 +57,7 @@ export default function AuthPage() {
   const registerForm = useForm<RegisterData>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
+      username: "",
       email: "",
       name: "",
       password: "",
@@ -103,7 +104,7 @@ export default function AuthPage() {
                 <CardHeader>
                   <CardTitle>Faça login em sua conta</CardTitle>
                   <CardDescription>
-                    Entre com seu email e senha para acessar o sistema
+                    Entre com seu nome de usuário e senha para acessar o sistema
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -114,14 +115,14 @@ export default function AuthPage() {
                     >
                       <FormField
                         control={loginForm.control}
-                        name="email"
+                        name="username"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Email</FormLabel>
+                            <FormLabel>Nome de usuário</FormLabel>
                             <FormControl>
                               <Input
-                                type="email"
-                                placeholder="seu@email.com"
+                                type="text"
+                                placeholder="seu.usuario"
                                 {...field}
                               />
                             </FormControl>
@@ -182,6 +183,23 @@ export default function AuthPage() {
                       onSubmit={registerForm.handleSubmit(onRegisterSubmit)}
                       className="space-y-4"
                     >
+                      <FormField
+                        control={registerForm.control}
+                        name="username"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Nome de usuário</FormLabel>
+                            <FormControl>
+                              <Input
+                                placeholder="seu.usuario"
+                                {...field}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
                       <FormField
                         control={registerForm.control}
                         name="name"
