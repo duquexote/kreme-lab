@@ -1,39 +1,33 @@
-import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { PlusCircle, Search, Edit, Trash } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import MainLayout from '@/components/layout/main-layout';
-import { Badge } from '@/components/ui/badge';
-import { Separator } from '@/components/ui/separator';
-
-// Componente de formulário de embalagem temporário até criarmos o componente real
-interface PackagingFormProps {
-  onSuccess: () => void;
-  onCancel: () => void;
-  defaultValues?: Packaging;
-  packagingId?: string;
-  isEdit?: boolean;
-}
-
-function PackagingForm({ onSuccess, onCancel, defaultValues, packagingId, isEdit }: PackagingFormProps) {
-  return (
-    <div className="p-4">
-      <div className="flex justify-end space-x-2 mt-4">
-        <Button variant="outline" onClick={onCancel}>Cancelar</Button>
-        <Button onClick={onSuccess}>{isEdit ? 'Salvar alterações' : 'Criar embalagem'}</Button>
-      </div>
-    </div>
-  );
-}
+} from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { PackagingForm } from "@/components/packagings/packaging-form";
+import MainLayout from "@/components/layout/main-layout";
+import { Edit, MoreVertical, Plus, Search, Tag } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 
 // Interface para os dados de embalagem
 interface Packaging {
@@ -56,179 +50,170 @@ interface Packaging {
 }
 
 export default function PackagingsPage() {
-  const { toast } = useToast();
-  const [searchQuery, setSearchQuery] = useState('');
-  const [isNewPackagingDialogOpen, setIsNewPackagingDialogOpen] = useState(false);
-  const [isEditPackagingDialogOpen, setIsEditPackagingDialogOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedPackaging, setSelectedPackaging] = useState<Packaging | null>(null);
+  const [isEditMode, setIsEditMode] = useState(false);
 
-  // Buscar dados de embalagens
-  const { data: packagings = [], isLoading, refetch } = useQuery<Packaging[]>({
-    queryKey: ['/api/packagings'],
+  // Buscar dados das embalagens
+  const { data: packagings = [], isLoading, error } = useQuery<Packaging[]>({
+    queryKey: ["/api/packagings"],
   });
 
-  // Filtrar embalagens com base na busca
-  const filteredPackagings = packagings.filter(packaging => 
+  // Filtrar embalagens com base na pesquisa
+  const filteredPackagings = packagings.filter((packaging) =>
     packaging.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    (packaging.supplier && packaging.supplier.toLowerCase().includes(searchQuery.toLowerCase())) ||
-    packaging.material.toLowerCase().includes(searchQuery.toLowerCase())
+    packaging.material.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    (packaging.supplier && packaging.supplier.toLowerCase().includes(searchQuery.toLowerCase()))
   );
 
-  // Handler para abrir o modal de edição de embalagem
+  // Funções para abrir/fechar o formulário
+  const handleAddPackaging = () => {
+    setSelectedPackaging(null);
+    setIsEditMode(false);
+    setIsFormOpen(true);
+  };
+
   const handleEditPackaging = (packaging: Packaging) => {
     setSelectedPackaging(packaging);
-    setIsEditPackagingDialogOpen(true);
+    setIsEditMode(true);
+    setIsFormOpen(true);
   };
 
-  const handlePackagingCreated = () => {
-    setIsNewPackagingDialogOpen(false);
-    refetch();
-    toast({
-      title: "Embalagem criada",
-      description: "A embalagem foi adicionada com sucesso.",
-    });
+  const handleCloseForm = () => {
+    setIsFormOpen(false);
   };
 
-  const handlePackagingUpdated = () => {
-    setIsEditPackagingDialogOpen(false);
-    refetch();
-    toast({
-      title: "Embalagem atualizada",
-      description: "A embalagem foi atualizada com sucesso.",
-    });
-  };
-
-  const formatCapacity = (capacity: number, unit: string) => {
-    return `${capacity} ${unit}`;
+  // Formatação de capacidade com unidade
+  const formatCapacity = (capacity: number, unit: 'ML' | 'L' | 'G' | 'KG') => {
+    // Converter para unidades maiores se necessário
+    if (unit === 'ML' && capacity >= 1000) {
+      return `${(capacity / 1000).toFixed(1)}L`;
+    } else if (unit === 'G' && capacity >= 1000) {
+      return `${(capacity / 1000).toFixed(1)}KG`;
+    }
+    return `${capacity}${unit}`;
   };
 
   return (
     <MainLayout>
-      <div className="container mx-auto py-6">
-        <div className="flex justify-between items-center mb-6">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight">Embalagens</h1>
-            <p className="text-muted-foreground">
-              Gerencie as embalagens disponíveis para os produtos
-            </p>
-          </div>
-          <Button onClick={() => setIsNewPackagingDialogOpen(true)}>
-            <PlusCircle className="h-4 w-4 mr-2" />
-            Nova Embalagem
+      <div className="container mx-auto py-6 space-y-6">
+        <div className="flex justify-between items-center">
+          <h1 className="text-2xl font-bold">Gerenciamento de Embalagens</h1>
+          <Button onClick={handleAddPackaging}>
+            <Plus className="mr-2 h-4 w-4" /> Nova Embalagem
           </Button>
         </div>
 
-        <div className="flex items-center mb-6">
-          <div className="relative w-full max-w-md">
-            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input
-              type="search"
-              placeholder="Buscar embalagens..."
-              className="pl-8"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-          </div>
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+          <Input
+            placeholder="Buscar por nome, material ou fornecedor..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="pl-10"
+          />
         </div>
 
         {isLoading ? (
-          <div className="flex justify-center py-8">
-            <div className="animate-spin h-8 w-8 border-t-2 border-primary rounded-full"></div>
+          <div className="text-center py-8">Carregando embalagens...</div>
+        ) : error ? (
+          <div className="text-center py-8 text-destructive">
+            Erro ao carregar embalagens. Tente novamente mais tarde.
+          </div>
+        ) : filteredPackagings.length === 0 ? (
+          <div className="text-center py-8 text-muted-foreground">
+            {searchQuery ? "Nenhuma embalagem encontrada para esta busca." : "Nenhuma embalagem cadastrada."}
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {filteredPackagings.map((packaging) => (
-              <Card key={packaging.id} className="overflow-hidden h-full flex flex-col">
-                <div className="relative h-48 overflow-hidden bg-gray-100">
-                  {packaging.imageUrl ? (
-                    <img
-                      src={packaging.imageUrl}
-                      alt={packaging.name}
-                      className="w-full h-full object-contain"
-                    />
-                  ) : (
-                    <div className="flex items-center justify-center h-full text-gray-400">
-                      Sem imagem
-                    </div>
-                  )}
-                </div>
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-xl">{packaging.name}</CardTitle>
-                </CardHeader>
-                <CardContent className="flex-grow flex flex-col">
-                  <div className="mb-2">
-                    <Badge variant="outline" className="mr-1">
-                      {formatCapacity(packaging.capacity, packaging.capacityUnit)}
-                    </Badge>
-                    <Badge variant="secondary" className="mr-1">
-                      {packaging.material}
-                    </Badge>
-                  </div>
-                  
-                  {packaging.description && (
-                    <p className="text-sm text-muted-foreground mb-3">
-                      {packaging.description}
-                    </p>
-                  )}
-                  
-                  <Separator className="my-2" />
-                  
-                  <div className="text-sm">
-                    <p><span className="font-medium">Fornecedor:</span> {packaging.supplier || 'Não informado'}</p>
-                    <p><span className="font-medium">Preço:</span> R$ {packaging.price.toFixed(2)}</p>
-                    <p><span className="font-medium">Estoque:</span> {packaging.stock} unidades</p>
-                  </div>
-                  
-                  <div className="mt-auto pt-4 flex justify-end space-x-2">
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
-                      onClick={() => handleEditPackaging(packaging)}
-                    >
-                      <Edit className="h-4 w-4 mr-1" />
-                      Editar
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-
-            {filteredPackagings.length === 0 && (
-              <div className="col-span-full py-10 text-center">
-                <p className="text-muted-foreground">
-                  Nenhuma embalagem encontrada
-                </p>
-              </div>
-            )}
+          <div className="rounded-md border overflow-hidden">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-12"></TableHead>
+                  <TableHead>Nome</TableHead>
+                  <TableHead>Material</TableHead>
+                  <TableHead>Capacidade</TableHead>
+                  <TableHead>Preço (R$)</TableHead>
+                  <TableHead>Estoque</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="w-12"></TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredPackagings.map((packaging) => (
+                  <TableRow key={packaging.id}>
+                    <TableCell className="p-2">
+                      {packaging.imageUrl ? (
+                        <div className="h-10 w-10 rounded-md overflow-hidden bg-muted">
+                          <img 
+                            src={packaging.imageUrl} 
+                            alt={packaging.name} 
+                            className="h-full w-full object-contain"
+                          />
+                        </div>
+                      ) : (
+                        <div className="h-10 w-10 rounded-md flex items-center justify-center bg-muted text-muted-foreground">
+                          <Tag className="h-5 w-5" />
+                        </div>
+                      )}
+                    </TableCell>
+                    <TableCell className="font-medium">{packaging.name}</TableCell>
+                    <TableCell>{packaging.material}</TableCell>
+                    <TableCell>{formatCapacity(packaging.capacity, packaging.capacityUnit)}</TableCell>
+                    <TableCell>{packaging.price.toFixed(2)}</TableCell>
+                    <TableCell>
+                      <span className={cn(
+                        "font-medium",
+                        packaging.stock <= 5 ? "text-destructive" : 
+                        packaging.stock <= 20 ? "text-orange-500" : ""
+                      )}>
+                        {packaging.stock}
+                      </span>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={packaging.active ? "default" : "outline"}>
+                        {packaging.active ? "Ativo" : "Inativo"}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon">
+                            <MoreVertical className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem onClick={() => handleEditPackaging(packaging)}>
+                            <Edit className="h-4 w-4 mr-2" />
+                            Editar
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           </div>
         )}
       </div>
 
-      {/* Modal para criar nova embalagem */}
-      <Dialog open={isNewPackagingDialogOpen} onOpenChange={setIsNewPackagingDialogOpen}>
-        <DialogContent className="max-w-3xl">
+      {/* Modal de formulário */}
+      <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
+        <DialogContent className="max-w-4xl">
           <DialogHeader>
-            <DialogTitle>Nova Embalagem</DialogTitle>
+            <DialogTitle>
+              {isEditMode ? "Editar Embalagem" : "Nova Embalagem"}
+            </DialogTitle>
           </DialogHeader>
-          <PackagingForm onSuccess={handlePackagingCreated} onCancel={() => setIsNewPackagingDialogOpen(false)} />
-        </DialogContent>
-      </Dialog>
-
-      {/* Modal para editar embalagem */}
-      <Dialog open={isEditPackagingDialogOpen} onOpenChange={setIsEditPackagingDialogOpen}>
-        <DialogContent className="max-w-3xl">
-          <DialogHeader>
-            <DialogTitle>Editar Embalagem</DialogTitle>
-          </DialogHeader>
-          {selectedPackaging && (
-            <PackagingForm 
-              onSuccess={handlePackagingUpdated} 
-              onCancel={() => setIsEditPackagingDialogOpen(false)}
-              defaultValues={selectedPackaging}
-              packagingId={selectedPackaging.id}
-              isEdit
-            />
-          )}
+          <PackagingForm
+            onSuccess={handleCloseForm}
+            onCancel={handleCloseForm}
+            defaultValues={selectedPackaging || undefined}
+            packagingId={selectedPackaging?.id}
+            isEdit={isEditMode}
+          />
         </DialogContent>
       </Dialog>
     </MainLayout>

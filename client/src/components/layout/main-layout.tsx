@@ -1,7 +1,10 @@
-import { ReactNode, useState } from 'react';
-import { cn } from '@/lib/utils';
-import Topbar from './topbar';
-import Sidebar from './sidebar';
+import { ReactNode, useState } from "react";
+import { cn } from "@/lib/utils";
+import { Topbar } from "./topbar";
+import { Sidebar } from "./sidebar";
+import { Menu } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
 interface MainLayoutProps {
   children: ReactNode;
@@ -9,31 +12,42 @@ interface MainLayoutProps {
 }
 
 export default function MainLayout({ children, className }: MainLayoutProps) {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [collapsed, setCollapsed] = useState(false);
 
   const toggleSidebar = () => {
-    setIsSidebarOpen(!isSidebarOpen);
+    setCollapsed(!collapsed);
   };
 
   return (
-    <div className="flex h-screen overflow-hidden bg-background">
-      {/* Sidebar */}
-      <div
+    <div className="flex h-screen overflow-hidden">
+      {/* Desktop Sidebar */}
+      <div 
         className={cn(
-          "h-screen transition-all duration-300 ease-in-out border-r",
-          isSidebarOpen ? "w-64" : "w-0 md:w-16",
+          "hidden md:block transition-all duration-300 ease-in-out",
+          collapsed ? "w-[70px]" : "w-[250px]"
         )}
       >
-        <Sidebar collapsed={!isSidebarOpen} />
+        <Sidebar collapsed={collapsed} />
       </div>
 
-      {/* Main content */}
-      <div className="flex flex-col flex-1 h-screen overflow-hidden">
-        <Topbar onMenuButtonClick={toggleSidebar} />
-        
-        <main className={cn("flex-1 overflow-auto", className)}>
+      {/* Mobile Sidebar */}
+      <Sheet>
+        <SheetTrigger asChild>
+          <Button variant="ghost" size="icon" className="md:hidden absolute top-4 left-4 z-50">
+            <Menu className="h-5 w-5" />
+          </Button>
+        </SheetTrigger>
+        <SheetContent side="left" className="p-0">
+          <Sidebar isMobile />
+        </SheetContent>
+      </Sheet>
+
+      {/* Main Content */}
+      <div className="flex-1 flex flex-col h-full overflow-hidden">
+        <Topbar onToggleSidebar={toggleSidebar} isSidebarCollapsed={collapsed} />
+        <div className={cn("flex-1 overflow-auto bg-background", className)}>
           {children}
-        </main>
+        </div>
       </div>
     </div>
   );

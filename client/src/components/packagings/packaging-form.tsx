@@ -1,10 +1,12 @@
-import { useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { useToast } from "@/hooks/use-toast";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Form,
   FormControl,
@@ -21,155 +23,118 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+// Importação do componente de upload de imagem
+import { ImageUpload } from "@/components/ui/image-upload";
+import { Switch } from "@/components/ui/switch";
 import { Loader2 } from "lucide-react";
 
-// Packaging schema
-const packagingSchema = z.object({
-  name: z.string().min(3, "Nome deve ter pelo menos 3 caracteres"),
-  description: z.string().optional().nullable(),
-  material: z.string().min(2, "Material deve ser informado"),
-  capacity: z.coerce.number().positive("Capacidade deve ser um número positivo"),
+const packagingFormSchema = z.object({
+  name: z.string().min(3, { message: "O nome deve ter pelo menos 3 caracteres" }),
+  description: z.string().nullable().optional(),
+  material: z.string().min(2, { message: "Material é obrigatório" }),
+  capacity: z.number().min(0.1, { message: "Capacidade deve ser maior que 0" }),
   capacityUnit: z.enum(["ML", "L", "G", "KG"], {
     required_error: "Selecione uma unidade",
   }),
-  price: z.coerce.number().positive("Preço deve ser um número positivo"),
-  supplier: z.string().optional().nullable(),
-  imageUrl: z.string().url("URL da imagem inválida").optional().nullable(),
-  height: z.coerce.number().positive("Altura deve ser um número positivo").optional().nullable(),
-  width: z.coerce.number().positive("Largura deve ser um número positivo").optional().nullable(),
-  depth: z.coerce.number().positive("Profundidade deve ser um número positivo").optional().nullable(),
-  labelWidth: z.coerce.number().positive("Largura do rótulo deve ser um número positivo").optional().nullable(),
-  labelHeight: z.coerce.number().positive("Altura do rótulo deve ser um número positivo").optional().nullable(),
-  stock: z.coerce.number().nonnegative("Estoque não pode ser negativo").default(0),
+  price: z.number().min(0, { message: "Preço não pode ser negativo" }),
+  supplier: z.string().nullable().optional(),
+  imageUrl: z.string().nullable().optional(),
+  height: z.number().nullable().optional(),
+  width: z.number().nullable().optional(),
+  depth: z.number().nullable().optional(),
+  labelWidth: z.number().nullable().optional(),
+  labelHeight: z.number().nullable().optional(),
+  stock: z.number().min(0, { message: "Estoque não pode ser negativo" }),
   active: z.boolean().default(true),
 });
 
-export type PackagingFormValues = z.infer<typeof packagingSchema>;
+// Usando o componente ImageUpload da UI
+
+type PackagingFormData = z.infer<typeof packagingFormSchema>;
 
 interface PackagingFormProps {
-  onSuccess?: () => void;
-  onCancel?: () => void;
-  defaultValues?: Partial<PackagingFormValues>;
+  onSuccess: () => void;
+  onCancel: () => void;
+  defaultValues?: PackagingFormData;
   packagingId?: string;
   isEdit?: boolean;
 }
 
-export function PackagingForm({ 
-  onSuccess, 
-  onCancel, 
+export function PackagingForm({
+  onSuccess,
+  onCancel,
   defaultValues,
   packagingId,
-  isEdit = false
+  isEdit = false,
 }: PackagingFormProps) {
-  const { toast } = useToast();
-  
-  // Initialize form
-  const form = useForm<PackagingFormValues>({
-    resolver: zodResolver(packagingSchema),
+  const [imageUrl, setImageUrl] = useState<string | null>(defaultValues?.imageUrl || null);
+
+  // Definir valores padrão para o formulário
+  const form = useForm<PackagingFormData>({
+    resolver: zodResolver(packagingFormSchema),
     defaultValues: {
-      name: "",
-      material: "",
-      capacity: 0,
-      capacityUnit: "ML",
-      price: 0,
-      stock: 0,
-      active: true,
-      ...defaultValues,
+      name: defaultValues?.name || "",
+      description: defaultValues?.description || null,
+      material: defaultValues?.material || "",
+      capacity: defaultValues?.capacity || 0,
+      capacityUnit: defaultValues?.capacityUnit || "ML",
+      price: defaultValues?.price || 0,
+      supplier: defaultValues?.supplier || null,
+      imageUrl: defaultValues?.imageUrl || null,
+      height: defaultValues?.height || null,
+      width: defaultValues?.width || null,
+      depth: defaultValues?.depth || null,
+      labelWidth: defaultValues?.labelWidth || null,
+      labelHeight: defaultValues?.labelHeight || null,
+      stock: defaultValues?.stock || 0,
+      active: defaultValues?.active !== undefined ? defaultValues.active : true,
     },
   });
-  
-  // Create/Edit packaging mutation
+
+  // Mutation para criar/editar embalagem
   const mutation = useMutation({
-    mutationFn: async (data: PackagingFormValues) => {
-      const response = await apiRequest(
-        isEdit ? "PUT" : "POST", 
-        isEdit ? `/api/packagings/${packagingId}` : "/api/packagings", 
-        data
-      );
-      return response.json();
-    },
-    onSuccess: () => {
-      toast({
-        title: isEdit ? "Embalagem atualizada" : "Embalagem criada",
-        description: isEdit 
-          ? "A embalagem foi atualizada com sucesso" 
-          : "A embalagem foi criada com sucesso",
-      });
-      queryClient.invalidateQueries({ queryKey: ['/api/packagings'] });
-      
-      if (onSuccess) {
-        onSuccess();
+    mutationFn: async (data: PackagingFormData) => {
+      if (isEdit && packagingId) {
+        const res = await apiRequest("PUT", `/api/packagings/${packagingId}`, data);
+        return res.json();
+      } else {
+        const res = await apiRequest("POST", "/api/packagings", data);
+        return res.json();
       }
     },
-    onError: (error: any) => {
-      toast({
-        title: isEdit ? "Erro ao atualizar embalagem" : "Erro ao criar embalagem",
-        description: error.message || "Ocorreu um erro ao processar sua solicitação",
-        variant: "destructive",
-      });
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/packagings"] });
+      onSuccess();
     },
   });
-  
-  // Set form values if editing
-  useEffect(() => {
-    if (defaultValues && Object.keys(defaultValues).length > 0) {
-      Object.entries(defaultValues).forEach(([key, value]) => {
-        if (value !== undefined) {
-          form.setValue(key as any, value);
-        }
-      });
-    }
-  }, [defaultValues, form]);
-  
-  // Form submission handler
-  const onSubmit = (data: PackagingFormValues) => {
+
+  function handleSubmit(data: PackagingFormData) {
+    // Update image URL from state
+    data.imageUrl = imageUrl;
+    
+    // Send to API
     mutation.mutate(data);
-  };
-  
-  const isLoading = mutation.isPending;
-  
+  }
+
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{isEdit ? "Editar Embalagem" : "Nova Embalagem"}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <FormField
-                control={form.control}
-                name="name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Nome da Embalagem</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Nome da embalagem" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              
-              <FormField
-                control={form.control}
-                name="material"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Material</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Ex: Plástico, Vidro, Alumínio" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-            
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="space-y-6">
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Nome</FormLabel>
+                  <FormControl>
+                    <Input {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
             <FormField
               control={form.control}
               name="description"
@@ -178,17 +143,51 @@ export function PackagingForm({
                   <FormLabel>Descrição</FormLabel>
                   <FormControl>
                     <Textarea 
-                      placeholder="Descrição da embalagem" 
                       {...field} 
-                      value={field.value || ""}
+                      value={field.value || ''} 
+                      onChange={(e) => field.onChange(e.target.value || null)}
                     />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
-            
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="material"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Material</FormLabel>
+                    <FormControl>
+                      <Input {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="supplier"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Fornecedor</FormLabel>
+                    <FormControl>
+                      <Input 
+                        {...field} 
+                        value={field.value || ''} 
+                        onChange={(e) => field.onChange(e.target.value || null)}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="capacity"
@@ -197,30 +196,30 @@ export function PackagingForm({
                     <FormLabel>Capacidade</FormLabel>
                     <FormControl>
                       <Input 
-                        type="number" 
+                        type="number"
                         step="0.01"
-                        placeholder="Capacidade" 
-                        {...field} 
+                        {...field}
+                        onChange={(e) => field.onChange(parseFloat(e.target.value))}
                       />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              
+
               <FormField
                 control={form.control}
                 name="capacityUnit"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Unidade</FormLabel>
-                    <Select
-                      onValueChange={field.onChange}
-                      value={field.value}
+                    <Select 
+                      onValueChange={field.onChange} 
+                      defaultValue={field.value}
                     >
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Selecione uma unidade" />
+                          <SelectValue placeholder="Selecione a unidade" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
@@ -234,7 +233,9 @@ export function PackagingForm({
                   </FormItem>
                 )}
               />
-              
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="price"
@@ -243,37 +244,17 @@ export function PackagingForm({
                     <FormLabel>Preço (R$)</FormLabel>
                     <FormControl>
                       <Input 
-                        type="number" 
+                        type="number"
                         step="0.01"
-                        placeholder="0.00" 
-                        {...field} 
+                        {...field}
+                        onChange={(e) => field.onChange(parseFloat(e.target.value))}
                       />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-            </div>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <FormField
-                control={form.control}
-                name="supplier"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Fornecedor</FormLabel>
-                    <FormControl>
-                      <Input 
-                        placeholder="Nome do fornecedor" 
-                        {...field} 
-                        value={field.value || ""}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              
+
               <FormField
                 control={form.control}
                 name="stock"
@@ -283,8 +264,8 @@ export function PackagingForm({
                     <FormControl>
                       <Input 
                         type="number"
-                        placeholder="0" 
-                        {...field} 
+                        {...field}
+                        onChange={(e) => field.onChange(parseInt(e.target.value))}
                       />
                     </FormControl>
                     <FormMessage />
@@ -292,84 +273,95 @@ export function PackagingForm({
                 )}
               />
             </div>
-            
+
             <FormField
               control={form.control}
-              name="imageUrl"
+              name="active"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel>URL da Imagem</FormLabel>
+                <FormItem className="flex flex-row items-center justify-between space-y-0 rounded-md border p-4">
+                  <div>
+                    <FormLabel>Status</FormLabel>
+                    <FormDescription>
+                      Embalagem ativa aparecerá para seleção em produtos
+                    </FormDescription>
+                  </div>
                   <FormControl>
-                    <Input 
-                      placeholder="https://..." 
-                      {...field}
-                      value={field.value || ""}
+                    <Switch
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
                     />
                   </FormControl>
-                  <FormDescription>
-                    URL de uma imagem da embalagem
-                  </FormDescription>
-                  <FormMessage />
                 </FormItem>
               )}
             />
-            
-            <h3 className="text-lg font-medium mt-8 mb-4">Dimensões</h3>
-            
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <FormField
-                control={form.control}
-                name="height"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Altura (mm)</FormLabel>
-                    <FormControl>
-                      <Input 
-                        type="number" 
-                        step="0.1"
-                        placeholder="0" 
-                        {...field}
-                        value={field.value === null ? "" : field.value}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
+          </div>
+
+          <div className="space-y-6">
+            <FormItem>
+              <FormLabel>Imagem</FormLabel>
+              <ImageUpload
+                value={imageUrl}
+                onChange={setImageUrl}
               />
-              
+              <FormDescription>
+                Imagem da embalagem (máximo 2MB)
+              </FormDescription>
+            </FormItem>
+
+            <div className="grid grid-cols-3 gap-4">
               <FormField
                 control={form.control}
                 name="width"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Largura (mm)</FormLabel>
+                    <FormLabel>Largura (cm)</FormLabel>
                     <FormControl>
                       <Input 
-                        type="number" 
+                        type="number"
                         step="0.1"
-                        placeholder="0" 
                         {...field}
-                        value={field.value === null ? "" : field.value}
+                        value={field.value === null ? '' : field.value}
+                        onChange={(e) => field.onChange(e.target.value ? parseFloat(e.target.value) : null)}
                       />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              
+
+              <FormField
+                control={form.control}
+                name="height"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Altura (cm)</FormLabel>
+                    <FormControl>
+                      <Input 
+                        type="number"
+                        step="0.1"
+                        {...field}
+                        value={field.value === null ? '' : field.value}
+                        onChange={(e) => field.onChange(e.target.value ? parseFloat(e.target.value) : null)}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
               <FormField
                 control={form.control}
                 name="depth"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Profundidade (mm)</FormLabel>
+                    <FormLabel>Profundidade (cm)</FormLabel>
                     <FormControl>
                       <Input 
-                        type="number" 
+                        type="number"
                         step="0.1"
-                        placeholder="0" 
                         {...field}
-                        value={field.value === null ? "" : field.value}
+                        value={field.value === null ? '' : field.value}
+                        onChange={(e) => field.onChange(e.target.value ? parseFloat(e.target.value) : null)}
                       />
                     </FormControl>
                     <FormMessage />
@@ -377,43 +369,41 @@ export function PackagingForm({
                 )}
               />
             </div>
-            
-            <h3 className="text-lg font-medium mt-8 mb-4">Dimensões do Rótulo</h3>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+            <div className="grid grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="labelWidth"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Largura do Rótulo (mm)</FormLabel>
+                    <FormLabel>Largura do Rótulo (cm)</FormLabel>
                     <FormControl>
                       <Input 
-                        type="number" 
+                        type="number"
                         step="0.1"
-                        placeholder="0" 
                         {...field}
-                        value={field.value === null ? "" : field.value}
+                        value={field.value === null ? '' : field.value}
+                        onChange={(e) => field.onChange(e.target.value ? parseFloat(e.target.value) : null)}
                       />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              
+
               <FormField
                 control={form.control}
                 name="labelHeight"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Altura do Rótulo (mm)</FormLabel>
+                    <FormLabel>Altura do Rótulo (cm)</FormLabel>
                     <FormControl>
                       <Input 
-                        type="number" 
+                        type="number"
                         step="0.1"
-                        placeholder="0" 
                         {...field}
-                        value={field.value === null ? "" : field.value}
+                        value={field.value === null ? '' : field.value}
+                        onChange={(e) => field.onChange(e.target.value ? parseFloat(e.target.value) : null)}
                       />
                     </FormControl>
                     <FormMessage />
@@ -421,34 +411,25 @@ export function PackagingForm({
                 )}
               />
             </div>
-            
-            <div className="flex justify-end space-x-2">
-              {onCancel && (
-                <Button 
-                  type="button" 
-                  variant="outline" 
-                  onClick={onCancel}
-                  disabled={isLoading}
-                >
-                  Cancelar
-                </Button>
-              )}
-              <Button type="submit" disabled={isLoading}>
-                {isLoading ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    {isEdit ? "Atualizando..." : "Criando..."}
-                  </>
-                ) : (
-                  isEdit ? "Atualizar Embalagem" : "Criar Embalagem"
-                )}
-              </Button>
-            </div>
-          </form>
-        </Form>
-      </CardContent>
-    </Card>
+          </div>
+        </div>
+
+        <div className="flex justify-end space-x-2">
+          <Button type="button" variant="outline" onClick={onCancel}>
+            Cancelar
+          </Button>
+          <Button type="submit" disabled={mutation.isPending}>
+            {mutation.isPending ? (
+              <>
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                {isEdit ? "Salvando..." : "Criando..."}
+              </>
+            ) : (
+              <>{isEdit ? "Salvar alterações" : "Criar embalagem"}</>
+            )}
+          </Button>
+        </div>
+      </form>
+    </Form>
   );
 }
-
-export default PackagingForm;

@@ -1,7 +1,9 @@
-import { Bell, Menu, Search } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
-import { Link, useLocation } from "wouter";
+import { Bell, ChevronLeft, ChevronRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,149 +12,125 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
 interface TopbarProps {
-  onMenuButtonClick?: () => void;
+  onToggleSidebar: () => void;
+  isSidebarCollapsed: boolean;
 }
 
-export default function Topbar({ onMenuButtonClick }: TopbarProps) {
-  const { user, logoutMutation } = useAuth();
-  const [location] = useLocation();
+interface Notification {
+  id: string;
+  title: string;
+  message: string;
+  read: boolean;
+  createdAt: string;
+  userId: string;
+}
 
-  if (!user) {
-    return null;
-  }
+export function Topbar({ onToggleSidebar, isSidebarCollapsed }: TopbarProps) {
+  const { user } = useAuth();
+  const [currentDate, setCurrentDate] = useState(new Date());
 
-  // Get page title from location
-  const getPageTitle = () => {
-    if (location === "/") return "Dashboard";
-    if (location === "/projects") return "Projetos";
-    if (location === "/clients") return "Clientes";
-    if (location === "/packagings") return "Embalagens";
-    if (location === "/formulas") return "Fórmulas";
-    if (location === "/designs") return "Designs";
-    if (location === "/anvisa") return "ANVISA";
-    if (location === "/production") return "Produção";
-    if (location === "/labeling") return "Rotulagem";
-    if (location === "/shipping") return "Expedição";
-    if (location === "/reports") return "Relatórios";
+  // Buscar notificações do usuário
+  const { data: notifications = [] } = useQuery<Notification[]>({
+    queryKey: ["/api/notifications"],
+    refetchInterval: 60000, // Atualizar a cada minuto
+  });
 
-    return "Kreme";
-  };
+  // Filtrar notificações não lidas
+  const unreadNotifications = notifications.filter((notification) => !notification.read);
 
-  // Get user initials for the avatar
-  const getInitials = (name: string) => {
-    return name
-      .split(" ")
-      .map((part) => part[0])
-      .join("")
-      .toUpperCase()
-      .substring(0, 2);
-  };
+  // Atualizar a data e hora atuais a cada minuto
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentDate(new Date());
+    }, 60000);
 
-  const handleLogout = () => {
-    logoutMutation.mutate();
-  };
+    return () => clearInterval(interval);
+  }, []);
 
-  // Check if we are on a page that has a new item button
-  const showNewButton = () => {
-    return [
-      "/projects",
-      "/clients", 
-      "/packagings", 
-      "/formulas"
-    ].includes(location);
-  };
-
-  // Get the new item link based on location
-  const getNewItemLink = () => {
-    return location;
-  };
-
-  // Get the new item text based on location
-  const getNewItemText = () => {
-    if (location === "/projects") return "Novo Projeto";
-    if (location === "/clients") return "Novo Cliente";
-    if (location === "/packagings") return "Nova Embalagem";
-    if (location === "/formulas") return "Nova Fórmula";
-    return "Novo Item";
+  // Formatação de data
+  const formatDate = (date: Date) => {
+    return date.toLocaleDateString("pt-BR", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
   };
 
   return (
-    <header className="topbar h-16 w-full z-10 flex items-center justify-between px-4">
+    <div className="h-16 border-b bg-background flex items-center px-4 justify-between">
       <div className="flex items-center">
         <Button
           variant="ghost"
           size="icon"
-          className="md:hidden mr-2"
-          onClick={onMenuButtonClick}
+          onClick={onToggleSidebar}
+          className="md:flex hidden mr-2"
         >
-          <Menu className="h-5 w-5" />
+          {isSidebarCollapsed ? <ChevronRight className="h-5 w-5" /> : <ChevronLeft className="h-5 w-5" />}
         </Button>
-        <h1 className="text-xl font-semibold">{getPageTitle()}</h1>
+        <div className="text-sm text-muted-foreground hidden md:block">
+          {formatDate(currentDate)}
+        </div>
       </div>
 
-      <div className="flex items-center space-x-3">
-        {/* Only show search on certain pages */}
-        {["/projects", "/clients", "/formulas"].includes(location) && (
-          <div className="relative w-64 mr-4 hidden md:block">
-            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input
-              type="search"
-              placeholder="Buscar..."
-              className="pl-8 bg-white focus:ring-primary"
-            />
-          </div>
-        )}
-
-        {/* New item button - only show on certain pages */}
-        {showNewButton() && (
-          <Button variant="default" asChild>
-            <Link href={getNewItemLink()}>
-              <span>{getNewItemText()}</span>
-            </Link>
-          </Button>
-        )}
-
-        {/* Notifications */}
-        <Button 
-          variant="ghost" 
-          size="icon"
-          className={cn(
-            "relative",
-            "topbar-button"
-          )}
-        >
-          <Bell className="topbar-icon" />
-          <span className="absolute top-1 right-1 flex h-2 w-2 rounded-full bg-destructive"></span>
-        </Button>
-
-        {/* User menu */}
+      <div className="flex items-center space-x-4">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="relative h-9 w-9 rounded-full">
-              <Avatar className="h-9 w-9 border border-primary-foreground">
-                <AvatarFallback className="bg-primary text-primary-foreground">
-                  {getInitials(user.name)}
-                </AvatarFallback>
-              </Avatar>
+            <Button variant="ghost" size="icon" className="relative">
+              <Bell className="h-5 w-5" />
+              {unreadNotifications.length > 0 && (
+                <Badge
+                  variant="destructive"
+                  className="absolute -top-1 -right-1 w-5 h-5 flex items-center justify-center p-0 text-xs font-bold"
+                >
+                  {unreadNotifications.length > 9 ? "9+" : unreadNotifications.length}
+                </Badge>
+              )}
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuLabel>Minha Conta</DropdownMenuLabel>
+          <DropdownMenuContent align="end" className="w-[300px]">
+            <DropdownMenuLabel>Notificações</DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>Perfil</DropdownMenuItem>
-            <DropdownMenuItem>Configurações</DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={handleLogout}>
-              Sair
-            </DropdownMenuItem>
+            {notifications.length === 0 ? (
+              <div className="py-2 px-4 text-center text-sm text-muted-foreground">
+                Nenhuma notificação
+              </div>
+            ) : (
+              <>
+                {notifications.slice(0, 5).map((notification) => (
+                  <DropdownMenuItem key={notification.id} className={cn(
+                    "cursor-pointer p-3",
+                    !notification.read && "bg-primary/5 font-medium"
+                  )}>
+                    <div className="flex flex-col">
+                      <span className="font-medium">{notification.title}</span>
+                      <span className="text-sm text-muted-foreground">{notification.message}</span>
+                      <span className="text-xs text-muted-foreground">
+                        {new Date(notification.createdAt).toLocaleString("pt-BR", {
+                          day: "2-digit",
+                          month: "2-digit",
+                          hour: "2-digit",
+                          minute: "2-digit"
+                        })}
+                      </span>
+                    </div>
+                  </DropdownMenuItem>
+                ))}
+                <DropdownMenuSeparator />
+                <Link href="/notifications">
+                  <div className="py-2 px-4 text-center text-sm text-primary cursor-pointer hover:underline">
+                    Ver todas as notificações
+                  </div>
+                </Link>
+              </>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-    </header>
+    </div>
   );
 }
