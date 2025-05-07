@@ -190,10 +190,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Verificar se expectedEndDate existe e não é null
         if (formData.expectedEndDate) {
           try {
-            // Tentar converter para formato de data
+            // Tentar converter para objeto Date (que é o que o Zod espera)
             const date = new Date(formData.expectedEndDate);
             if (!isNaN(date.getTime())) {
-              formData.expectedEndDate = date.toISOString();
+              formData.expectedEndDate = date;
+            } else {
+              formData.expectedEndDate = null;
             }
           } catch (err) {
             console.log("Erro ao processar data:", err);
@@ -272,7 +274,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
           }
         }
         
-        const projectData = insertProjectSchema.partial().parse(req.body);
+        // Processamento da data para atualização
+        const formData = { ...req.body };
+        if (formData.expectedEndDate) {
+          try {
+            const date = new Date(formData.expectedEndDate);
+            if (!isNaN(date.getTime())) {
+              formData.expectedEndDate = date;
+            } else {
+              formData.expectedEndDate = null;
+            }
+          } catch (err) {
+            formData.expectedEndDate = null;
+          }
+        }
+        
+        const projectData = insertProjectSchema.partial().parse(formData);
         const updatedProject = await storage.updateProject(req.params.id, projectData);
         
         // Record activity
