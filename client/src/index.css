@@ -35,14 +35,14 @@
   --chart-5: 262 83% 58%;
   
   /* Sidebar specific colors */
-  --sidebar-background: 142 76% 30%;
+  --sidebar-background: 142 76% 40%;
   --sidebar-foreground: 0 0% 100%;
   --sidebar-primary: 0 0% 100%;
   --sidebar-primary-foreground: 142 76% 36%;
-  --sidebar-accent: 142 35% 45%;
+  --sidebar-accent: 142 76% 30%;
   --sidebar-accent-foreground: 0 0% 100%;
-  --sidebar-border: 142 50% 25%;
-  --sidebar-ring: 142 100% 25%;
+  --sidebar-border: 142 50% 35%;
+  --sidebar-ring: 142 100% 35%;
 }
 
 .dark {
@@ -92,17 +92,17 @@
 
 @layer components {
   .sidebar-link {
-    @apply flex items-center px-4 py-3 text-base font-medium rounded-md 
+    @apply flex items-center px-4 py-3 text-lg font-medium rounded-md 
     transition-colors duration-200 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground
-    shadow-sm hover:shadow-md;
+    shadow-sm hover:shadow-md mx-2 my-1;
   }
   
   .sidebar-link.active {
-    @apply bg-sidebar-accent text-sidebar-foreground font-semibold shadow;
+    @apply bg-sidebar-accent text-sidebar-foreground font-bold shadow;
   }
   
   .sidebar-icon {
-    @apply mr-3 text-xl;
+    @apply mr-4 text-xl h-5 w-5;
   }
   
   /* Topbar styling */

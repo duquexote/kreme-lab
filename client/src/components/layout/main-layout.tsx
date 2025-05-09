@@ -24,7 +24,7 @@ export default function MainLayout({ children, className }: MainLayoutProps) {
       <div 
         className={cn(
           "hidden md:block transition-all duration-300 ease-in-out",
-          collapsed ? "w-[70px]" : "w-[250px]"
+          collapsed ? "w-[80px]" : "w-[300px]"
         )}
       >
         <Sidebar collapsed={collapsed} />
