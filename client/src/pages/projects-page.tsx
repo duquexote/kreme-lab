@@ -206,7 +206,7 @@ export default function ProjectsPage() {
                     {filteredProjects.map((project) => (
                       <TableRow key={project.id}>
                         <TableCell className="font-medium">{project.name}</TableCell>
-                        <TableCell>{project.client.name}</TableCell>
+                        <TableCell>{project.client?.name || 'Cliente não encontrado'}</TableCell>
                         <TableCell>
                           <StatusBadge status={project.status as any} />
                         </TableCell>

@@ -230,24 +230,49 @@ export class DatabaseStorage implements IStorage {
   // Project operations
   async createProject(project: InsertProject): Promise<Project> {
     const [newProject] = await db.insert(projects).values(project).returning();
-    return newProject;
+    // Buscar o projeto completo com relações
+    return await this.getProject(newProject.id) as Project;
   }
 
   async getProject(id: string): Promise<Project | undefined> {
     const [project] = await db.select().from(projects).where(eq(projects.id, id));
-    return project;
+    
+    if (!project) return undefined;
+    
+    // Buscar cliente
+    const [client] = await db.select().from(clients).where(eq(clients.id, project.clientId));
+    
+    // Buscar vendedor
+    const [seller] = project.sellerId ? 
+      await db.select().from(users).where(eq(users.id, project.sellerId)) : 
+      [null];
+    
+    // Buscar gerente
+    const [manager] = project.managerId ? 
+      await db.select().from(users).where(eq(users.id, project.managerId)) : 
+      [null];
+    
+    return {
+      ...project,
+      client,
+      seller,
+      manager
+    } as Project;
   }
 
   async updateProject(id: string, data: Partial<InsertProject>): Promise<Project> {
-    const [updatedProject] = await db
+    // Primeiro atualizamos o projeto
+    await db
       .update(projects)
       .set({ ...data, updatedAt: new Date() })
-      .where(eq(projects.id, id))
-      .returning();
-    return updatedProject;
+      .where(eq(projects.id, id));
+    
+    // Depois obtemos o projeto atualizado com todos os dados relacionados
+    return await this.getProject(id) as Project;
   }
 
   async listProjects(filters?: Partial<Project>): Promise<Project[]> {
+    // Iniciar com a consulta básica para projetos com condições de filtro
     let query = db.select().from(projects);
     
     if (filters) {
@@ -274,7 +299,33 @@ export class DatabaseStorage implements IStorage {
       }
     }
     
-    return await query.orderBy(desc(projects.createdAt));
+    // Obter projetos básicos
+    const projectsList = await query.orderBy(desc(projects.createdAt));
+    
+    // Para cada projeto, buscar as informações relacionadas
+    const results = await Promise.all(projectsList.map(async (project) => {
+      // Buscar cliente
+      const [client] = await db.select().from(clients).where(eq(clients.id, project.clientId));
+      
+      // Buscar vendedor
+      const [seller] = project.sellerId ? 
+        await db.select().from(users).where(eq(users.id, project.sellerId)) : 
+        [null];
+      
+      // Buscar gerente
+      const [manager] = project.managerId ? 
+        await db.select().from(users).where(eq(users.id, project.managerId)) : 
+        [null];
+      
+      return {
+        ...project,
+        client,
+        seller,
+        manager
+      } as Project;
+    }));
+    
+    return results;
   }
 
   // Product operations
