@@ -1,44 +1,57 @@
 # Instruções para push para o GitHub
 
-Para fazer push deste projeto para o repositório GitHub específico, siga estas etapas:
+## Opção 1: Download e Push Local
 
-1. Certifique-se de ter o Git instalado em sua máquina local.
-2. Clone ou baixe este projeto do Replit para sua máquina local.
-3. Dentro da pasta do projeto, execute os seguintes comandos:
+1. **Baixe o projeto do Replit:**
+   - Clique nos 3 pontos (menu) no canto superior direito do Replit
+   - Selecione "Download as zip"
+
+2. **Extraia e faça push:**
 
 ```bash
-# Inicialize o repositório Git (se ainda não existir)
+# Extraia o arquivo zip
+unzip workspace.zip -d kreme-lab
+cd kreme-lab
+
+# Inicialize o repositório Git
 git init
 
-# Configure seu usuário Git (se necessário)
+# Configure seu usuário Git
 git config user.email "seu_email@exemplo.com"
 git config user.name "Seu Nome"
 
-# Adicione todos os arquivos ao controle de versão
+# Adicione todos os arquivos
 git add .
 
-# Faça um commit das mudanças
-git commit -m "Versão inicial do KremeCRM"
+# Faça o commit
+git commit -m "Sistema KremeLab - Gestão de Projetos Cosméticos"
 
 # Adicione o repositório remoto
-git remote add origin https://github.com/duquexote/kremecrm.git
+git remote add origin https://github.com/duquexote/kreme-lab.git
 
-# Push para o repositório remoto (vai precisar de autenticação GitHub)
+# Push para o GitHub
 git push -u origin main
 ```
 
+## Opção 2: Conectar Replit ao GitHub (Recomendado)
+
+1. No Replit, vá para **Tools** > **Git**
+2. Clique em **Connect to GitHub**
+3. Autorize o Replit a acessar sua conta GitHub
+4. Selecione o repositório `duquexote/kreme-lab`
+5. O Replit sincronizará automaticamente
+
 ## Notas importantes:
 
-1. Se o repositório remoto já tiver arquivos, você pode precisar fazer um `git pull` antes do push.
-2. Se estiver usando o GitHub CLI, você pode autenticar usando `gh auth login`.
-3. Você pode precisar usar tokens de acesso pessoal em vez de senha para autenticação.
-4. Certifique-se de que tem permissões de escrita no repositório.
+- Se o repositório já tiver arquivos, use `git pull --rebase origin main` antes do push
+- Para autenticação no GitHub, use um **Personal Access Token** em vez de senha
+- Crie o token em: GitHub > Settings > Developer settings > Personal access tokens
 
-## Conteúdo do projeto
+## Estrutura do Projeto
 
-O KremeCRM está estruturado como um aplicativo fullstack:
+O KremeLab é um sistema fullstack de gestão de projetos cosméticos:
 
-- **Frontend**: React com TailwindCSS e shadcn/ui
-- **Backend**: Express.js com API RESTful
+- **Frontend**: React + TailwindCSS + shadcn/ui
+- **Backend**: Express.js com API RESTful  
 - **Banco de dados**: PostgreSQL via Drizzle ORM
-- **Autenticação**: Sistema baseado em roles com diferentes níveis de acesso
+- **Autenticação**: Sistema baseado em roles (admin, salesperson, production, quality)
